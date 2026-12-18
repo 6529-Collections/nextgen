@@ -32,6 +32,10 @@ NextGen currently considers 3 different Randomizer contracts that can be used fo
 
 [View here](https://github.com/6529-Collections/nextgen/tree/main/hardhat/smart-contracts)
 
+## Test requirements
+
+The Hardhat tests require Node.js 20 or later. Use a supported release such as Node.js 22.
+
 ## Documentation
 
 [View Docs](https://seize-io.gitbook.io/nextgen/)
