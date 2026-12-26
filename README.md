@@ -1,42 +1,55 @@
 # NextGen
 
-## Intro
+[NextGen 6529 (NEXTG)](https://etherscan.io/address/0x45882f9bc325E14FBb298a1Df930C43a874B83ae)
+is an ERC-721 contract for generative art on Ethereum mainnet, chain ID 1.
+Its Core address is `0x45882f9bc325E14FBb298a1Df930C43a874B83ae`.
 
-NextGen is a series of contracts whose purpose is to explore:
+At [block 26,710,761](https://etherscan.io/block/26710761) on December 25, 2026 UTC,
+Core held one collection, **Pebbles by Zeblocks**. It reached its cap of 1,000
+tokens on February 8, 2024. All 1,000 remained outstanding. The artist had signed
+the collection and the collection freeze flag was false.
 
-- More experimental directions in generative art and
-- Other non-art use cases of 100% on-chain NFTs
+The [mainnet record](docs/mainnet.md) traces issuance, the original Core and the
+change to the current Core. The [machine-readable catalogue](docs/mainnet.json)
+includes block and transaction hashes, contract addresses and compiler results.
 
-At a high-level, you can think of NextGen as:
+## Choose a source tree
 
-- A classic on-chain generative contract with extended functionality
-- With the phase-based, allowlist-based, delegation-based minting philosophy of The Memes
-- With the ability to pass arbitrary data to the contract for specific addresses to customize the outputs
-- With a wide range of minting models, each of which can be assigned to a phase
+**Neither local Minter is the deployed Minter.** The deployed version, 1.10,
+takes an auction end time. Both local variants add an extension function absent
+from 1.10. The Core in both trees matches the deployed executable code with a
+different compiler metadata trailer.
 
-## Architecture
+| Source | Last argument of `mintAndAuction` | Local test |
+| --- | --- | --- |
+| [Deployed Minter source](https://sourcify.dev/server/v2/contract/1/0x6113Fd2c91514e84e6149C6edE47F2e09545253a?fields=sources) | End | [Historical verification](docs/mainnet.md#reproduce-the-record) |
+| [Hardhat contracts](hardhat/smart-contracts) | End | `npm run test:hardhat` |
+| [Root contracts](smart-contracts) | Start | `npm run test:root` |
 
-The NextGen smart contract architecture is as follows:
+## Try a mint
 
-- Core: Core is the contract where the ERC721 tokens are minted and includes all the core functions of the ERC721 standard as well as additional setter & getter functions. The Core contract holds the data of a collection such as name, artist's name, library, script as well as the total supply of a collection. In addition, the Core contract integrates with the other NextGen contracts to provide a flexible, adjustable, and scalable functionality.
-- Minter: The Minter contract is used to mint an ERC721 token for a collection on the Core contract based on certain requirements that are set prior to the minting process. The Minter contract holds all the information regarding an upcoming drop such as starting/ending times of various phases, Merkle roots, sales model, funds, and the primary and secondary addresses of artists.
-- Admin: The Admin contract is responsible for adding or removing global or function-based admins who are allowed to call certain functions in both the Core and Minter contracts.
-- Randomizer: The Randomizer contract is responsible for generating a random hash for each token during the minting process. Once the hash is generated is sent to the Core contract that stores it to be used to generate the generative art token.
+With Node.js 22 and npm, run the following from the repository root.
 
-NextGen currently considers 3 different Randomizer contracts that can be used for generating the tokenHash.
-- A Randomizer contract that uses the Chainlink VRF.
-- A Randomizer contract that uses ARRNG.
-- A custom-made implementation Randomizer contract.
+```sh
+cd hardhat
+npm ci --ignore-scripts --no-audit --no-fund
+npm run example
+npm run check
+```
 
-## Smart contracts
+The [example](hardhat/scripts/example.js) mints token 10000000000 for 1,000 wei
+on a disposable local chain. The example URI and price are fictional. The checks
+run offline after installation. Hardhat 2.18.0 warns about Node 22.
 
-[View here](https://github.com/6529-Collections/nextgen/tree/main/hardhat/smart-contracts)
+## Reader guide
 
-## Test requirements
+| Question | Guide |
+| --- | --- |
+| What was deployed and issued? | [Deployment evidence and catalogue](docs/mainnet.md) |
+| Who can change a collection or move funds? | [Architecture and roles](docs/architecture.md) |
+| How do I read a token or follow a sale? | [Integration guide](docs/integration.md) |
+| What does each checkout build expose? | [Interfaces and storage](docs/interfaces.md) |
+| Which behaviors are tested? | [Test map, reproduction and limits](docs/testing.md) |
+| How do I report a problem or contribute? | [Maintenance](docs/maintenance.md) |
 
-The Hardhat tests require Node.js 20 or later. Use a supported release such as Node.js 22.
-
-## Documentation
-
-[View Docs](https://seize-io.gitbook.io/nextgen/)
-
+The [original NextGen documentation](https://seize-io.gitbook.io/nextgen/) provides background.
