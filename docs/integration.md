@@ -1,15 +1,13 @@
 # Integrating NextGen
 
-[Home](../README.md) · [Architecture](architecture.md) · [Interfaces](interfaces.md)
+Use the Core and Minter from the same deployment. Compare `core.minterContract()`
+and `minter.gencore()` with the addresses you intend to call.
 
-This guide covers the local builds. Before reading Ethereum mainnet, check the
-[deployed addresses and Minter differences](mainnet.md#source-comparison).
-The extension flow below uses a setter absent from the deployed Minter.
-
-Start with the [local mint](../hardhat/scripts/example.js). Use the Core and Minter
-from the same deployment. Compare `core.minterContract()` and `minter.gencore()`
-with the addresses you intend to call. The repository does not select a live
-deployment for the example. Examples below use ethers v6, integer wei and Unix seconds.
+The [local mint](../hardhat/scripts/example.js) runs on a temporary chain.
+The examples use the local builds, ethers v6, integer wei and Unix seconds.
+Check the [mainnet addresses and Minter differences](mainnet.md#source-comparison)
+before using mainnet. The deployed Minter lacks the setter that the local
+auction contracts use to extend a deadline.
 
 ## Quote a mint
 
@@ -29,14 +27,21 @@ A price alone does not establish eligibility. A closed sale can still quote a pr
 | Sale option | How to interpret the quote |
 | --- | --- |
 | 1, fixed | Starting price per token. The fallback branch also returns this value. |
-| 2, descending | Between allowlist start and public end, a positive rate subtracts that many wei per elapsed period down to the floor. A zero rate interpolates between successive divisions of the starting price. Integer division occurs before multiplying by elapsed seconds within a period. |
+| 2, descending | From allowlist start through public end, the price falls toward the floor. A positive rate sets the discount in wei per complete period. |
 | 3, periodic | One token per order. Each elapsed period adds capacity. Unused capacity carries forward. Price is the starting price plus an increment per issued token after exclusions. The increment is the starting price times rate divided by 100, rounded down. |
 
-For a public-only timed sale, set both allowlist endpoints to the public start.
-Use a positive period for timed models. For example, with a 1,000 wei starting
-price, a 60-second period and zero rate in option 2, the quote at 30 seconds is
-760 wei. The first step toward 500 wei is 8 wei per second after truncation.
+With a zero rate in option 2, the Minter interpolates between successive
+divisions of the starting price. It divides the price difference by the
+period length in seconds, rounds down, then multiplies by the seconds elapsed
+in the current period.
+
+For example, take a 60-second period and a starting price of 1,000 wei.
+The first period targets 500 wei, so the discount rounds down to 8 wei per second. At
+30 seconds, the quote is 760 wei if the floor is at or below that price.
 [Pricing tests](../hardhat/test/mint.test.js) cover these boundaries.
+
+For a public-only timed sale, set both allowlist endpoints to the public start.
+Use a positive period for timed models.
 
 ## Submit an order
 
@@ -126,3 +131,9 @@ wei in the contract even after the collection ledger resets.
 Core's ERC-2981 `royaltyInfo(tokenId, salePrice)` quotes a separate default of
 690 basis points. Reading this value makes no payment. The Minter's secondary
 address records are separate from the Core quote.
+
+## Related reading
+
+- [NextGen overview](../README.md)
+- [Architecture and roles](architecture.md)
+- [Interfaces and storage](interfaces.md)

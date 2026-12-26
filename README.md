@@ -28,7 +28,7 @@ different compiler metadata trailer.
 
 ## Try a mint
 
-With Node.js 22 and npm, run the following from the repository root.
+Run the example from the repository root with Node.js 22 and npm.
 
 ```sh
 cd hardhat

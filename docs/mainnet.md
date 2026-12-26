@@ -1,9 +1,8 @@
 # NextGen on Ethereum mainnet
 
-[Home](../README.md) · [Machine-readable record](mainnet.json) · [Test map](testing.md)
-
-This record fixes Ethereum chain ID 1 at [block 26,710,761](https://etherscan.io/block/26710761),
-December 25, 2026 at 23:50:47 UTC. The block hash is
+NextGen had one collection, Pebbles by Zeblocks, at Ethereum mainnet
+[block 26,710,761](https://etherscan.io/block/26710761) on December 25, 2026
+at 23:50:47 UTC. The chain ID is 1. The block hash is
 `0x3812bde5c39a51b315922f914cc4cc074c019760d4ea38b25a76b007b9a8e68b`.
 The [6529 frontend address list](https://github.com/6529-Collections/6529seize-frontend/blob/7eae0672d378471b7f05b08f05c6a19081acbf80/components/nextGen/nextgen_addresses.ts)
 identifies Core, Minter and Admins. The chain reads below establish their links.
@@ -92,7 +91,8 @@ No account or signing key is used. The command needs internet access and
   verify transaction targets and receipts, compare creation and runtime bytes,
   and check the two Core updates.
 - [Catalogue checks](../hardhat/scripts/mainnet/catalogue.js) read the contract
-  pointers, private address slots, counters and collection settings. They scan
+  pointers, counters and collection settings. They use `eth_getStorageAt` to
+  read the addresses of the admin registry and dependency registry. They scan
   Core logs from blocks 19,180,531 through 19,185,336, check issuance order,
   reconcile burns and verify the boundary block hashes and timestamps.
   A digest commits to the ordered mint logs. Later burns or another issuance
@@ -103,6 +103,13 @@ No account or signing key is used. The command needs internet access and
 To refresh, review a finalized block number and hash, update the pin and extend
 the event windows for any further mint or burn activity. Review any new contract
 links or randomizers before changing the expected addresses. Run `npm run build`,
-then `npm run record -- --write`, inspect the JSON diff and update this page and
-the README. Repeat `npm run verify:mainnet` and `npm run check`. This process
-is manual. A successful replay depends on the RPC responses and is not an audit.
+then `npm run record -- --write`. Inspect the JSON diff and update
+`docs/mainnet.md` and the README. Repeat `npm run verify:mainnet` and
+`npm run check`. This process is manual. A successful replay depends on
+the RPC responses and is not an audit.
+
+## Related reading
+
+- [NextGen overview](../README.md)
+- [Machine-readable record](mainnet.json)
+- [Test map](testing.md#test-map)

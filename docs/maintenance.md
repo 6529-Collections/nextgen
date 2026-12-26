@@ -7,7 +7,7 @@ Keep work on a branch and use a pull request for main. Follow the
 For a documentation error or reproducible test failure, [open an issue](https://github.com/6529-Collections/nextgen/issues)
 with the revision, command and expected result. For a suspected security issue,
 contact the maintainers privately before sharing details. Keep credentials,
-wallet data and private RPC addresses out of reports.
+wallet data and nonpublic RPC addresses out of reports.
 
 ## Change a rule
 
@@ -38,6 +38,24 @@ If a change is intentional, run `npm run snapshots` from `hardhat/`, review
 of renamed parameters, changes to emitted events and compatibility of stored
 data. Avoid committing build artifacts, coverage output, local paths or secrets.
 
-For documentation changes, run `npm run docs` and execute the commands you
-changed. The checker covers relative inline Markdown links in the README,
-this guide and the docs directory. Verify external destinations separately.
+## Check the documentation
+
+From `hardhat/`, run `npm run docs` and execute the commands you changed.
+The checker covers relative inline Markdown links in the README and under
+`docs/`. Verify external destinations separately.
+
+The Writing workflow runs [6529 Writer v0.10.2](https://github.com/6529-Collections/6529-writer/tree/v0.10.2)
+on every tracked Markdown file for each pull request. To run the same check
+locally, use Python 3.10 or later and Git. From the repository root, run
+
+```sh
+python -m pip install "git+https://github.com/6529-Collections/6529-writer@c4367d585cea663be630b97356a8654455a3b3ab"
+6529-writer check
+```
+
+The [configuration](../.6529-writer.json) selects a voice for each file.
+Run `6529-writer guide --voice technical` to read the default rules.
+Use `developer` for contributor and testing instructions and `solidity` for
+contract architecture. Strict findings fail the check. Review advisory
+findings in context. Preserve artwork titles exactly. If a rule flags a
+title, exempt only that rule on the affected line and explain why.
