@@ -50,6 +50,7 @@ run offline after installation. Hardhat 2.18.0 warns about Node 22.
 | How do I read a token or follow a sale? | [Integration guide](docs/integration.md) |
 | What does each checkout build expose? | [Interfaces and storage](docs/interfaces.md) |
 | Which behaviors are tested? | [Test map, reproduction and limits](docs/testing.md) |
-| How do I report a problem or contribute? | [Maintenance](docs/maintenance.md) |
+| How can I contribute a test? | [Contributor guide](CONTRIBUTING.md) |
+| How do I report a problem or check a change? | [Maintenance](docs/maintenance.md) |
 
 The [original NextGen documentation](https://seize-io.gitbook.io/nextgen/) provides background.

@@ -1,4 +1,4 @@
-# Contributing to NextGen
+# NextGen maintenance
 
 Start with the [local mint](../README.md#try-a-mint) and [test map](testing.md#test-map).
 Keep work on a branch and use a pull request for main. Follow the
@@ -41,8 +41,9 @@ data. Avoid committing build artifacts, coverage output, local paths or secrets.
 ## Check the documentation
 
 From `hardhat/`, run `npm run docs` and execute the commands you changed.
-The checker covers relative inline Markdown links in the README and under
-`docs/`. Verify external destinations separately.
+The checker covers relative inline Markdown links and npm script names in
+the README, the [contributor guide](../CONTRIBUTING.md) and Markdown files
+under `docs/`. Verify external destinations separately.
 
 The Writing workflow runs [6529 Writer v0.10.2](https://github.com/6529-Collections/6529-writer/tree/v0.10.2)
 on every tracked Markdown file for each pull request. To run the same check
