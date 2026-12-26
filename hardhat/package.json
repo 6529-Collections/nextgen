@@ -4,7 +4,15 @@
   "description": "nextgen from 6529",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "hardhat compile && hardhat --config hardhat.root.config.js compile",
+    "test": "npm run test:hardhat && npm run test:root",
+    "test:hardhat": "hardhat test",
+    "test:root": "hardhat --config hardhat.root.config.js test",
+    "coverage": "hardhat coverage && node scripts/coverage.js",
+    "example": "hardhat run scripts/example.js --network hardhat",
+    "snapshots": "npm run build && node scripts/snapshots.js --write",
+    "docs": "node --test scripts/docs.test.js && node scripts/docs.js",
+    "check": "npm run docs && npm test && node scripts/snapshots.js"
   },
   "author": "",
   "license": "ISC",
@@ -13,7 +21,8 @@
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^3.0.0",
-    "hardhat": "^2.18.0"
+    "hardhat": "^2.18.0",
+    "solc-0.8.19": "npm:solc@0.8.19"
   },
   "overrides": {
     "@ethersproject/signing-key": {
