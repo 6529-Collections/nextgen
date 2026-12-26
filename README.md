@@ -1,62 +1,55 @@
 # NextGen
 
-NextGen puts many collections of generative art in one ERC-721 contract. Each token has
-its own owner, input data and hash. Tokens in a collection share the artist, script,
-library, supply limit and sale settings. A collection can also use those inputs for a
-non-art project.
+[NextGen 6529 (NEXTG)](https://etherscan.io/address/0x45882f9bc325E14FBb298a1Df930C43a874B83ae)
+is an ERC-721 contract for generative art on Ethereum mainnet, chain ID 1.
+Its Core address is `0x45882f9bc325E14FBb298a1Df930C43a874B83ae`.
 
-A collector can mint during an allowlist or public phase, receive an airdrop, exchange
-another token or win an auction. An artist can sign the collection on-chain and propose
-who receives the proceeds. The contract that records ownership is separate from the
-ones that set prices and settle bids.
+At [block 26,710,761](https://etherscan.io/block/26710761) on December 25, 2026 UTC,
+Core held one collection, **Pebbles by Zeblocks**. It reached its cap of 1,000
+tokens on February 8, 2024. All 1,000 remained outstanding. The artist had signed
+the collection and the collection freeze flag was false.
+
+The [mainnet record](docs/mainnet.md) traces issuance, the original Core and the
+change to the current Core. The [machine-readable catalogue](docs/mainnet.json)
+includes block and transaction hashes, contract addresses and compiler results.
+
+## Choose a source tree
+
+**Neither local Minter is the deployed Minter.** The deployed version, 1.10,
+takes an auction end time. Both local variants add an extension function absent
+from 1.10. The Core in both trees matches the deployed executable code with a
+different compiler metadata trailer.
+
+| Source | Last argument of `mintAndAuction` | Local test |
+| --- | --- | --- |
+| [Deployed Minter source](https://sourcify.dev/server/v2/contract/1/0x6113Fd2c91514e84e6149C6edE47F2e09545253a?fields=sources) | End | [Historical verification](docs/mainnet.md#reproduce-the-record) |
+| [Hardhat contracts](hardhat/smart-contracts) | End | `npm run test:hardhat` |
+| [Root contracts](smart-contracts) | Start | `npm run test:root` |
 
 ## Try a mint
 
-Use Node.js 22 and npm. From the repository root, run
+With Node.js 22 and npm, run the following from the repository root.
 
 ```sh
 cd hardhat
 npm ci --ignore-scripts --no-audit --no-fund
 npm run example
+npm run check
 ```
 
-The [example](hardhat/scripts/example.js) creates a ten-token collection, mints one
-token and verifies the owner, hash and proceeds. It uses a temporary Hardhat chain.
-No wallet, RPC endpoint, API key or real ETH is needed. The final lines are
+The [example](hardhat/scripts/example.js) mints token 10000000000 for 1,000 wei
+on a disposable local chain. The example URI and price are fictional. The checks
+run offline after installation. Hardhat 2.18.0 warns about Node 22.
 
-```text
-Token 10000000000 cost 1000 wei
-ipfs://example/10000000000
-```
+## Reader guide
 
-The URI illustrates the contract output. It does not point to a published work.
-
-## Choose a source tree
-
-This repository contains **two auction variants**. The last argument to
-`mintAndAuction` has the same Solidity type in both. Check the source of your target
-before constructing a call.
-
-| Source | Last argument | Test command from `hardhat/` |
-| --- | --- | --- |
-| [Hardhat contracts](hardhat/smart-contracts) | Auction end time | `npm run test:hardhat` |
-| [Root contracts](smart-contracts) | Auction start time | `npm run test:root` |
-
-Run `npm test` for both or `npm run check` to also validate documentation and
-compiled interfaces and storage. The lockfile installs Solidity 0.8.19 locally.
-The pinned Hardhat 2.18.0 prints a Node 22 support warning. See
-[testing](docs/testing.md) for the tested environment and limits.
-
-## Find your way
-
-| If you want to… | Start here |
+| Question | Guide |
 | --- | --- |
-| Understand who can change a collection or move funds | [Architecture and roles](docs/architecture.md) |
-| Build a mint, read token data or follow an auction | [Integration guide](docs/integration.md) |
-| Look up a selector, event topic or storage slot | [Compiled reference](docs/interfaces.md) |
-| Reproduce a result or find a rule in the suite | [Test map and evidence](docs/testing.md) |
-| Change code, tests or documentation | [Contributing](CONTRIBUTING.md) |
+| What was deployed and issued? | [Deployment evidence and catalogue](docs/mainnet.md) |
+| Who can change a collection or move funds? | [Architecture and roles](docs/architecture.md) |
+| How do I read a token or follow a sale? | [Integration guide](docs/integration.md) |
+| What does each checkout build expose? | [Interfaces and storage](docs/interfaces.md) |
+| Which behaviors are tested? | [Test map, reproduction and limits](docs/testing.md) |
+| How do I report a problem or contribute? | [Maintenance](docs/maintenance.md) |
 
-These guides describe the checked-in sources. They do not certify an address, deployment
-or audit status. The [original NextGen documentation](https://seize-io.gitbook.io/nextgen/)
-provides additional background.
+The [original NextGen documentation](https://seize-io.gitbook.io/nextgen/) provides background.

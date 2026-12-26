@@ -1,0 +1,226 @@
+{
+  "chainId": 1,
+  "block": {
+    "number": 26710761,
+    "hash": "0x3812bde5c39a51b315922f914cc4cc074c019760d4ea38b25a76b007b9a8e68b",
+    "utc": "2026-12-25T23:50:47.000Z"
+  },
+  "contracts": {
+    "core": {
+      "address": "0x45882f9bc325E14FBb298a1Df930C43a874B83ae",
+      "name": "NextGenCore",
+      "block": 19133750,
+      "transaction": "0xc031d4ca0b18ac6e85fe47bc9b0bdd7c4e99d6852d582ca9a4e0b593837ab53e",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [
+        "NextGen 6529",
+        "NEXTG",
+        "0x26AD9C64930bf5e057cB895a183436b30ad140f8",
+        "0x3344ab24Fb43d3F8330aDF66e0C43F5f9490a5C1"
+      ],
+      "creationMatch": "exact",
+      "runtimeMatch": "exact",
+      "runtimeKeccak256": "0x5c71cc704d6d97f0cc25356517b2e72462498d399acf8aa3e16327fffb33164a",
+      "executableKeccak256": "0x261b05f46be11a0f5aac0ff760c04b42e3bdc6322ef5b0037676a15683df4336",
+      "localRuntime": {
+        "hardhat": "metadata-only difference",
+        "root": "metadata-only difference"
+      }
+    },
+    "minter": {
+      "address": "0x6113Fd2c91514e84e6149C6edE47F2e09545253a",
+      "name": "NextGenMinterContract",
+      "block": 18827667,
+      "transaction": "0x5ae8345d96868a3a985ce48ae2f54c4a9b67beb57aeb23662ffc5651cf9bf531",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [
+        "0x2c8FdCeD22B28e13f1a472cf7f19e2f56C204c83",
+        "0x2202CB9c00487e7e8EF21e6d8E914B32e709f43d",
+        "0x26AD9C64930bf5e057cB895a183436b30ad140f8"
+      ],
+      "creationMatch": "exact",
+      "runtimeMatch": "exact",
+      "runtimeKeccak256": "0x939b5788cc197a0bc66db70582c2e17fd7024533652571673cc9e9bd0778dffb",
+      "executableKeccak256": "0x5a4208c088cb9b51bbf375a58f614c002e9ec813c7e5e689cbd486ab0799fab2",
+      "localRuntime": {
+        "hardhat": "different",
+        "root": "different"
+      }
+    },
+    "admins": {
+      "address": "0x26AD9C64930bf5e057cB895a183436b30ad140f8",
+      "name": "NextGenAdmins",
+      "block": 18827480,
+      "transaction": "0x62bec4f576ea69320386b431c593195820c1a4bf42b0f9d90f51fce11e2511e6",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [],
+      "creationMatch": "exact",
+      "runtimeMatch": "exact",
+      "runtimeKeccak256": "0x868f9807acc56e98d3e7354b3f9b77e4370c337a5c788466683bb9314c0e377a",
+      "executableKeccak256": "0x5188cf70ba8723ddd26d6714b045520cd1aac8e69065d9e10af77346b52026ad",
+      "localRuntime": {
+        "hardhat": "metadata-only difference",
+        "root": "metadata-only difference"
+      }
+    },
+    "registry": {
+      "address": "0x3344ab24Fb43d3F8330aDF66e0C43F5f9490a5C1",
+      "name": "DependencyRegistry",
+      "block": 19133741,
+      "transaction": "0x29646d7d8edbd87eadba2e090d6b3f44a682459a91af92f14eec08f11b2168b2",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [
+        "0x26AD9C64930bf5e057cB895a183436b30ad140f8"
+      ],
+      "creationMatch": "exact",
+      "runtimeMatch": "exact",
+      "runtimeKeccak256": "0x9a7f88d3f0525b7f06856f223c493d116ddcdd935b78745ee6adc0da1c872e72",
+      "executableKeccak256": "0x002783ffaf87c8c99d0106a1188bd5620dd6250b68d0f662095bd18d87148955",
+      "localRuntime": {
+        "hardhat": "metadata-only difference",
+        "root": "metadata-only difference"
+      }
+    },
+    "nxt": {
+      "address": "0x32D975b247431e54D3837B90F1Df04DbdC99a303",
+      "name": "NextGenRandomizerNXT",
+      "block": 18827562,
+      "transaction": "0x697ba1ac95ab550e9dd3bb5d2982d60422e9190b8904fccc349d51f09be17cb7",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [
+        "0x57326a1A9608Ff5E739c10c5435a4B0924F010aC",
+        "0x26AD9C64930bf5e057cB895a183436b30ad140f8",
+        "0x2c8FdCeD22B28e13f1a472cf7f19e2f56C204c83"
+      ],
+      "creationMatch": "exact",
+      "runtimeMatch": "exact",
+      "runtimeKeccak256": "0x1f0ef7ad2b55b3f20f8306dbb77be09f04da1d99798d017be410a5cb034bf270",
+      "executableKeccak256": "0xfa26ef9a4d902ce21c99dd7434686df9ac02bb737a460d35f24c2ccf1fe1b644",
+      "localRuntime": {
+        "hardhat": "metadata-only difference",
+        "root": "metadata-only difference"
+      }
+    },
+    "pool": {
+      "address": "0x57326a1A9608Ff5E739c10c5435a4B0924F010aC",
+      "name": "randomPool",
+      "block": 18827475,
+      "transaction": "0x6798cd37a57cf03533b579d78d5841d8baba91739a3f3e592ff74693ee048426",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [],
+      "creationMatch": "metadata-only difference",
+      "runtimeMatch": "metadata-only difference",
+      "runtimeKeccak256": "0x237f6e6fa304f84570d76bc12d548ee4dfea39008f13c08e6d40b93c9aab41e9",
+      "executableKeccak256": "0x51e0a3fb9e6a574b6e9f0668d44b39d984fd4325c46d0d9a00b2b26ff7ac73a3",
+      "localRuntime": {
+        "hardhat": "metadata-only difference",
+        "root": "metadata-only difference"
+      }
+    },
+    "delegation": {
+      "address": "0x2202CB9c00487e7e8EF21e6d8E914B32e709f43d",
+      "name": "DelegationManagementContract",
+      "block": 17114433,
+      "transaction": "0x5c5e8d06ed3de487a2f4c1b994b00e099a4c4ce1efb0521856dc571a66953f75",
+      "compiler": "0.8.18+commit.87f61d96",
+      "runs": 200,
+      "constructorArguments": [],
+      "creationMatch": "metadata-only difference",
+      "runtimeMatch": "metadata-only difference",
+      "runtimeKeccak256": "0x28e32b740f699e25d2a1afac207a84e31197c0d4b87c1432c9c5c52c4c1e74e0",
+      "executableKeccak256": "0xc15642f725abc71a0618b57966239699b4c412afd0337bf62a4d04eca5589d4a",
+      "localRuntime": {
+        "hardhat": "different",
+        "root": "different"
+      }
+    },
+    "predecessor": {
+      "address": "0x2c8FdCeD22B28e13f1a472cf7f19e2f56C204c83",
+      "name": "NextGenCore",
+      "block": 18827532,
+      "transaction": "0x3c783056b7404a027800845783257179c29066850da5946c659139597f4a4b7c",
+      "compiler": "0.8.19+commit.7dd6d404",
+      "runs": 100,
+      "constructorArguments": [
+        "NextGen 6529",
+        "NEXTG",
+        "0x26AD9C64930bf5e057cB895a183436b30ad140f8"
+      ],
+      "creationMatch": "exact",
+      "runtimeMatch": "exact",
+      "runtimeKeccak256": "0xe5b87eeef2780fd80d8ee9a82d021a7b3cb1950bf2f1ea5a3c6708f5145ee4ff",
+      "executableKeccak256": "0x4732dd66cf7fba73128a26b38da47c4730c0fa805250765d51ceb4b82a6e0ce0",
+      "localRuntime": {
+        "hardhat": "different",
+        "root": "different"
+      }
+    }
+  },
+  "updates": {
+    "minter": {
+      "block": 19133790,
+      "transaction": "0xef1110ba8492e3d3533abddaf47be811e239083affa4cfd4e230fc928b0a1548"
+    },
+    "nxt": {
+      "block": 19133793,
+      "transaction": "0xc75fb0bfef99338627e4cf29d77acfe05f4d07a06ac892bafbb95c79a8c6a84b"
+    }
+  },
+  "catalogue": {
+    "name": "NextGen 6529",
+    "symbol": "NEXTG",
+    "totalSupply": 1000,
+    "collections": [
+      {
+        "index": 1,
+        "name": "Pebbles",
+        "artist": "Zeblocks",
+        "website": "https://zeblocks.com/",
+        "license": "Creative Commons 0 (CC0)",
+        "artistAddress": "0xb033DaEdCA113b0386EB3E8f4C72c79fC50Ae32e",
+        "randomizer": "0x32D975b247431e54D3837B90F1Df04DbdC99a303",
+        "baseURI": "https://media.generator.seize.io/mainnet/metadata/",
+        "artistSigned": true,
+        "frozen": false,
+        "onchainMetadata": false,
+        "cap": 1000,
+        "issued": 1000,
+        "burned": 0,
+        "outstanding": 1000,
+        "phaseSeconds": [
+          1707418200,
+          1707418800,
+          0,
+          0
+        ],
+        "history": {
+          "created": {
+            "block": 19180531,
+            "utc": "2024-02-08T02:39:47.000Z",
+            "transaction": "0x5fb85636a1f2853bd1dde0d082cce2c5e38469258d0cb092ae4f10f3ca718d66"
+          },
+          "mintTransactions": 720,
+          "firstMint": {
+            "block": 19180953,
+            "utc": "2024-02-08T04:05:59.000Z",
+            "transaction": "0xeda3c5cd21c746952126b63653bca0c0bfeba08f5e8309df9f26b216338c1526"
+          },
+          "lastMint": {
+            "block": 19185336,
+            "utc": "2024-02-08T18:50:11.000Z",
+            "transaction": "0x82d4faa5cc00ba8b6f092c52a9bbadaca251779be610d2399934ca4f610341c0"
+          },
+          "firstId": "10000000000",
+          "lastId": "10000000999",
+          "mintLogDigest": "0xdc18e3a8ffc30fc73fd2b3780e84c139c800fdf34b15671808d35f173473b1d5"
+        }
+      }
+    ]
+  }
+}

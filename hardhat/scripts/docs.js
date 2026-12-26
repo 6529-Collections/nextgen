@@ -45,7 +45,7 @@ function sources(directory, extension) {
 
 if (require.main === module) {
   const docs = path.join(root, "docs")
-  const files = [path.join(root, "README.md"), path.join(root, "CONTRIBUTING.md"),
+  const files = [path.join(root, "README.md"),
     ...fs.readdirSync(docs, { recursive: true }).filter(file => file.endsWith(".md")).map(file => path.join(docs, file))]
   for (const file of files) {
     const text = read(file)

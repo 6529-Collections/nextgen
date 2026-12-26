@@ -1,6 +1,6 @@
 # Testing NextGen
 
-[Home](../README.md) · [Contributing](../CONTRIBUTING.md) · [Compiled reference](interfaces.md)
+[Home](../README.md) · [Contributing](maintenance.md) · [Compiled reference](interfaces.md)
 
 ## Reproduce the checks
 
@@ -25,7 +25,7 @@ npm run coverage
 | `npm run test:root -- test/settlement.test.js` | Runs just the root auction and payout cases. |
 | `npm run test:hardhat -- --grep "seed 6529"` | Replays one model sequence. Set the same depth as the original run. |
 | `npm run docs` | Tests the documentation checker, checks local Markdown links and referenced npm scripts, compares the test map to suite names and checks the set of differing source files. |
-| `npm run check` | Checks docs, runs both suites, then compares compiled ABIs and storage layouts to the committed reference. |
+| `npm run check` | Checks docs, runs both suites, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
 | `npm run coverage` | Instruments the Hardhat tree, writes `coverage/index.html` and `coverage.json` and enforces per-module minimums. |
 | `npm run example` | Creates a new in-memory chain, issues a token and verifies the result. |
 
@@ -77,7 +77,7 @@ Remove-Item Env:NEXTGEN_DEEP
 
 In a POSIX shell, run `NEXTGEN_DEEP=true npm run test:root -- --grep "seed 6544"`.
 The [CI workflow](../.github/workflows/ci.yml) runs on pull requests and main
-pushes, with deeper runs on weekly and manual triggers. Windows and Linux run
+pushes, with deeper runs only on manual dispatch. Windows and Linux run
 the checks and example. A separate Linux job runs coverage.
 
 ## Evidence and limits
@@ -102,5 +102,6 @@ is measured on the Hardhat tree only. The root variant has behavioral tests.
 The [provider double](../hardhat/test/fixtures/RandomnessProvider.sol) controls
 request IDs and delivery order. These tests do not establish real fees, coordinator
 availability, entropy quality, callback gas sufficiency or chain finality. The
-external exchange test uses a second collection on the same ERC-721 Core. There
-is no fork, live deployment attestation, formal proof or independent audit here.
+external exchange test uses a second collection on the same ERC-721 Core.
+The [mainnet verifier](mainnet.md#reproduce-the-record) checks deployed code and
+historical reads separately. There is no fork, formal proof or independent audit here.

@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "23 4 * * 1"
 
 permissions:
   contents: read
@@ -33,7 +31,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
         env:
-          NEXTGEN_DEEP: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          NEXTGEN_DEEP: ${{ github.event_name == 'workflow_dispatch' }}
       - run: npm run example
 
   coverage:

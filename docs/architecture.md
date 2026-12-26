@@ -2,6 +2,9 @@
 
 [Home](../README.md) · [Integration guide](integration.md) · [Test map](testing.md)
 
+This page covers the checked-in variants. The [mainnet deployment](mainnet.md)
+uses an earlier Minter with different administrative and auction methods.
+
 ## Follow one token
 
 ```mermaid

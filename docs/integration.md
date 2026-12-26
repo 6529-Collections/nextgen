@@ -2,10 +2,14 @@
 
 [Home](../README.md) · [Architecture](architecture.md) · [Interfaces](interfaces.md)
 
+This guide covers the local builds. Before reading Ethereum mainnet, check the
+[deployed addresses and Minter differences](mainnet.md#source-comparison).
+The extension flow below uses a setter absent from the deployed Minter.
+
 Start with the [local mint](../hardhat/scripts/example.js). Use the Core and Minter
 from the same deployment. Compare `core.minterContract()` and `minter.gencore()`
 with the addresses you intend to call. The repository does not select a live
-deployment. Examples below use ethers v6, integer wei and Unix seconds.
+deployment for the example. Examples below use ethers v6, integer wei and Unix seconds.
 
 ## Quote a mint
 
