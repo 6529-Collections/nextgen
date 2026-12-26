@@ -1,9 +1,8 @@
 # Architecture and roles
 
-[Home](../README.md) · [Integration guide](integration.md) · [Test map](testing.md)
-
-This page covers the checked-in variants. The [mainnet deployment](mainnet.md)
-uses an earlier Minter with different administrative and auction methods.
+Core records token ownership. The Minter sets the terms for issuing tokens.
+Both local variants use administrative and auction methods that differ
+from those of the earlier [mainnet Minter](mainnet.md#source-comparison).
 
 ## Follow one token
 
@@ -29,7 +28,7 @@ flowchart LR
    Merkle roots, proceeds and split proposals. It consults the
    [delegation registry](../hardhat/smart-contracts/NFTdelegation.sol) for delegated
    orders. The configured Minter calls Core to issue tokens.
-4. Core records data and collection ID, safe-mints the token, then calls the
+4. Core records the token data and collection ID, calls `_safeMint`, then calls the
    collection's randomizer. [NXT](../hardhat/smart-contracts/RandomizerNXT.sol)
    uses the previous block hash and [random pool](../hardhat/smart-contracts/XRandoms.sol)
    during the mint. [VRF](../hardhat/smart-contracts/RandomizerVRF.sol) and
@@ -84,12 +83,14 @@ cap to the number issued, including burned IDs.
 
 ## Auction variants
 
-Only [IMinterContract](../smart-contracts/IMinterContract.sol),
-[MinterContract](../smart-contracts/MinterContract.sol) and
-[NextGenAuctions](../smart-contracts/NextGenAuctions.sol) currently differ from
-their [Hardhat counterparts](../hardhat/smart-contracts). The two builds have
-independent artifact and cache directories. The [auction suite](../hardhat/test/settlement.test.js)
-checks the following distinctions.
+The root tree differs from the [Hardhat tree](../hardhat/smart-contracts)
+in three files. The [Minter](../smart-contracts/MinterContract.sol) and its
+[interface](../smart-contracts/IMinterContract.sol) expose different timing data.
+[Auctions](../smart-contracts/NextGenAuctions.sol) uses that data to decide
+when to accept bids and how to extend the deadline.
+
+Each build has its own artifact and cache directories. The
+[auction suite](../hardhat/test/settlement.test.js) checks both variants.
 
 | Rule | Hardhat tree | Root tree |
 | --- | --- | --- |
@@ -102,3 +103,9 @@ checks the following distinctions.
 For an end of 1,600, a bid at 1,570 and a 120-second window, the new deadlines
 are 1,690 and 1,720 respectively. The Auctions ABI alone cannot distinguish these
 semantics. Compare the Minter source and the [auction flow](integration.md#auctions).
+
+## Related reading
+
+- [NextGen overview](../README.md)
+- [Integration guide](integration.md)
+- [Test map](testing.md#test-map)

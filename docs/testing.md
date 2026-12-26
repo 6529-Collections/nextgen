@@ -1,6 +1,8 @@
 # Testing NextGen
 
-[Home](../README.md) · [Contributing](maintenance.md) · [Compiled reference](interfaces.md)
+The test suite runs against both local source trees. Each build has its own
+cache and artifacts. The [compiled reference](interfaces.md) records the
+interfaces and storage layouts for comparison.
 
 ## Reproduce the checks
 
@@ -22,7 +24,7 @@ npm run coverage
 | --- | --- |
 | `npm run build` | Compiles both source trees into separate artifact and cache directories. |
 | `npm test` | Runs the Hardhat tree followed by the root tree. Stops on failure. |
-| `npm run test:root -- test/settlement.test.js` | Runs just the root auction and payout cases. |
+| `npm run test:root -- test/settlement.test.js` | Runs the auction and payout cases on the root tree. |
 | `npm run test:hardhat -- --grep "seed 6529"` | Replays one model sequence. Set the same depth as the original run. |
 | `npm run docs` | Tests the documentation checker, checks local Markdown links and referenced npm scripts, compares the test map to suite names and checks the set of differing source files. |
 | `npm run check` | Checks docs, runs both suites, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
@@ -105,3 +107,8 @@ availability, entropy quality, callback gas sufficiency or chain finality. The
 external exchange test uses a second collection on the same ERC-721 Core.
 The [mainnet verifier](mainnet.md#reproduce-the-record) checks deployed code and
 historical reads separately. There is no fork, formal proof or independent audit here.
+
+## Related reading
+
+- [NextGen overview](../README.md)
+- [Contributing to NextGen](maintenance.md)
