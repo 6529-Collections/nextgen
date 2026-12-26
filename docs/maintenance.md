@@ -49,7 +49,7 @@ on every tracked Markdown file for each pull request. To run the same check
 locally, use Python 3.10 or later and Git. From the repository root, run
 
 ```sh
-python -m pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.2"
+python -m pip install "git+https://github.com/6529-Collections/6529-writer@c4367d585cea663be630b97356a8654455a3b3ab"
 6529-writer check
 ```
 
