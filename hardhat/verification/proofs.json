@@ -23,6 +23,14 @@
     "smart-contracts/DependencyRegistry.sol": "1295883f4d2682ebb96f9de3e7bd27d084f767004b0dac5147eafd0958a127d6",
     "smart-contracts/XRandoms.sol": "630e01317772467928304d977fcfb72948141f876bf202ee2dfc0dc5c2db2ef4"
   },
+  "models": {
+    "engine.py": "c16ac58f8d355bf8d7a19adf075f3a0b996e68b84cf58ba0398c52297b02cf3f",
+    "models/ledger.py": "aa34af9faa0e666104a34a49f374515c9050dbf9363d679e50c5caf273f274d2",
+    "models/pricing.py": "31e437df5d93869385c2f3cbd26d38d4a458162953cce78c5c2932e69cf4d4c5",
+    "models/registry.py": "96d733dd22018999f069e7e0effaab746f5038fe91ad894399c291fd84cfdc6f",
+    "models/settlement.py": "b25fee0ec8efbf38746ebd9de74e59db534a57b3ff23ff086ea9bccd26824b3d",
+    "source.py": "2bfa7c08cbaf898e1fbb63110fb027cc06ba7d89fe8dc1f637316e9e5a2b8d82"
+  },
   "claims": [
     "ledger.batch-gate",
     "ledger.batch-index",

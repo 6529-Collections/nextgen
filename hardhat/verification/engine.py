@@ -7,7 +7,24 @@ import cvc5
 import z3
 
 
+def require_linear(terms):
+    seen = set()
+    pending = list(terms)
+    while pending:
+        term = pending.pop()
+        if term.get_id() in seen:
+            continue
+        seen.add(term.get_id())
+        children = term.children()
+        if z3.is_mul(term) and sum(not z3.is_int_value(c) for c in children) > 1:
+            raise ValueError(f"Nonlinear product outside QF_LIA: {term}")
+        if (z3.is_idiv(term) or z3.is_mod(term)) and not z3.is_int_value(children[1]):
+            raise ValueError(f"Variable divisor outside QF_LIA: {term}")
+        pending.extend(children)
+
+
 def dual(conditions, expected):
+    require_linear(conditions)
     solver = z3.Solver()
     solver.set(timeout=15000)
     solver.add(*conditions)

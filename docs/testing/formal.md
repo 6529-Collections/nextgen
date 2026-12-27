@@ -45,14 +45,16 @@ a stronger bound would fail.
 
 The translator reads the solc 0.8.19 syntax tree from Hardhat build info.
 It checks source bytes, selects one expression at each site and treats named
-reads as inputs. It rejects unsupported syntax. The other 56 claims use
+reads as inputs. Each claim also checks that intermediate arithmetic fits
+in a uint256. The translator rejects unsupported syntax. The other 56 claims use
 handwritten equations. They model successful steps under the bounds in each
 file. Products and ordered quotients can stand for intermediate results.
 The solvers share a specification, so agreement cannot catch an incorrect
 translation or missing premise.
 
 The [inventory](../../hardhat/verification/proofs.json) records claim names
-and SHA-256 hashes of 11 files per tree after normalizing line endings.
+and SHA-256 hashes of 11 files per tree, the models, translator and engine
+after normalizing line endings.
 When a source or rule changes, review the expressions, assumptions and tests
 first. Rebuild and run `python verification/campaign.py --record`, inspect the
 inventory diff, then repeat the ordinary run. A source hash detects drift.

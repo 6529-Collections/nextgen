@@ -13,7 +13,7 @@ MANIFEST = HERE / "proofs.json"
 
 
 def check_manifest(actual, expected):
-    for field in ("sources", "claims"):
+    for field in ("sources", "models", "claims"):
         if actual[field] != expected[field]:
             raise ValueError(f"Changed {field}. Review the diff and refresh proofs.json explicitly.")
 
@@ -29,7 +29,9 @@ def run():
     for module in (source, ledger, pricing, registry, settlement):
         module.obligations(suite.prove)
 
-    manifest = {"sources": source.sources(), "claims": sorted(suite.results)}
+    models = {f.relative_to(HERE).as_posix(): source.digest(f)
+              for f in sorted([HERE / "source.py", HERE / "engine.py", *HERE.glob("models/*.py")])}
+    manifest = {"sources": source.sources(), "models": models, "claims": sorted(suite.results)}
     if args.record:
         MANIFEST.write_bytes((json.dumps(manifest, indent=2) + "\n").encode())
     else:
@@ -38,8 +40,7 @@ def run():
         report = {
             "versions": {name: version(name) for name in ("z3-solver", "cvc5")},
             "sources": manifest["sources"],
-            "models": {str(f.relative_to(HERE).as_posix()): source.digest(f)
-                       for f in sorted([*HERE.glob("*.py"), *HERE.glob("models/*.py")])},
+            "models": models,
             "claims": suite.results,
         }
         (args.output / "report.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())

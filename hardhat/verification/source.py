@@ -42,6 +42,7 @@ def one(items, description):
 
 class Unit:
     def __init__(self, tree, file, contract):
+        self.bounds = []
         key = f"smart-contracts/{file}.sol"
         folder = BASE / ("artifacts" if tree == "hardhat" else "artifacts-root") / key
         ref = json.loads((folder / (contract + ".dbg.json")).read_bytes())
@@ -90,15 +91,22 @@ class Unit:
             raise ValueError("Unsupported Solidity node " + kind)
         a = self.translate(node["leftExpression"], leaves)
         b = self.translate(node["rightExpression"], leaves)
-        return {"+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b,
+        result = {"+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b,
                 "<=": lambda: a <= b, ">=": lambda: a >= b, ">": lambda: a > b,
-                "<": lambda: a < b, "&&": lambda: And(a, b)}[node["operator"]]()
+                  "<": lambda: a < b, "&&": lambda: And(a, b)}[node["operator"]]()
+        if node["operator"] in {"+", "-", "*"}:
+            self.bounds.append(And(result >= 0, result <= LIMIT))
+        return result
 
 
 def obligations(prove):
     for tree in ("hardhat", "root"):
         def check(name, domain, claim):
-            prove("source." + tree + "." + name, domain, claim)
+            # Bounds are goals. Assuming them could hide a reverting intermediate.
+            bounds = [bound for unit in (core, mint, auction) for bound in unit.bounds]
+            prove("source." + tree + "." + name, domain, And(claim, *bounds))
+            for unit in (core, mint, auction):
+                unit.bounds.clear()
 
         core = Unit(tree, "NextGenCore", "NextGenCore")
         mint = Unit(tree, "MinterContract", "NextGenMinterContract")
@@ -143,8 +151,8 @@ def obligations(prove):
         late = auction.translate(expiry["condition"], env)
         call = one((n for n in walk(expiry["trueBody"]) if n.get("nodeType") == "FunctionCall"
                     and n["expression"].get("memberName") == "updateAuctionEndTime"), "extension")
-        extended = auction.translate(call["arguments"][1], env)
         window = times + [now <= end, delta >= 0, end + delta <= LIMIT]
         check("late-bid", window, late == (now + delta >= end))
+        extended = auction.translate(call["arguments"][1], env)
         check("extension", window + [late], And(extended >= end,
               extended - delta == (end if tree == "root" else now)))
