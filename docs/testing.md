@@ -93,14 +93,17 @@ the checks and example. A separate Linux job runs coverage.
 ## Arithmetic and mutation checks
 
 From `hardhat/`, use Python 3.12 in a virtual environment on Linux or Windows
-x86-64. Install the pinned solver once. The proofs run offline.
+x86-64. Install both pinned solvers once. The proofs run offline.
 
 ```sh
 python -m pip install --only-binary=:all: --require-hashes -r verification/requirements.txt
 python verification/prove.py
 ```
 
-The [solver checks](../hardhat/verification/prove.py) cover two integer models.
+The [formal verification guide](testing/formal.md) covers 72 claims in Z3 and
+cvc5 and nine symbolic EVM checks per tree. CI runs these on Linux.
+
+The [focused checks](../hardhat/verification/prove.py) cover two integer models.
 For five nonnegative percentages totaling 100, independent division by 100
 leaves zero to four wei. The [proof](../hardhat/verification/payout.smt2)
 allows any five nonnegative products totaling 100 times the amount. This

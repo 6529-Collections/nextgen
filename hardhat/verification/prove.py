@@ -1,19 +1,16 @@
 """Check the payout model, its scope and independent arithmetic controls."""
 import json
 from pathlib import Path
-from z3 import And, Int, Ints, Or, Solver, Xor, parse_smt2_file, sat, unsat
+from z3 import And, Int, Ints, Or, Xor, parse_smt2_file, sat, unsat
+
+from engine import dual
 
 HERE = Path(__file__).resolve().parent
 
 
 def check(label, expected, *conditions):
-    solver = Solver()
-    solver.set(timeout=15000)
-    solver.add(*conditions)
-    actual = solver.check()
-    if actual != expected:
-        raise RuntimeError(f"{label}: expected {expected}, got {actual}")
-    print(label, actual)
+    dual(conditions, str(expected))
+    print(label, expected)
 
 
 amount = Int("royalties")
