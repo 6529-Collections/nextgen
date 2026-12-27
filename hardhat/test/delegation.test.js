@@ -45,6 +45,10 @@ describe("Delegation registry", function () {
     const grant = () => delegation.connect(buyer).registerDelegationAddress(core, recipient, end, 2, true, 0)
     await d.setGlobalLock(true)
     expect(await d.retrieveGlobalLockStatus(recipient)).to.equal(true)
+    expect(await d.retrieveCollectionLockStatus(all, recipient)).to.equal(true)
+    // Use case 1 reads only the requested scope. The grant still checks the global lock.
+    expect(await d.retrieveCollectionUseCaseLockStatusOneCall(core, recipient, 1)).to.equal(false)
+    expect(await d.retrieveCollectionUseCaseLockStatusOneCall(all, recipient, 1)).to.equal(true)
     await expect(grant()).to.be.revertedWithoutReason()
     await d.setGlobalLock(false)
     await d.setCollectionLock(core, true)
@@ -62,6 +66,7 @@ describe("Delegation registry", function () {
   it("allows a designated manager to grant and revoke a collection delegation", async function () {
     const { buyer, artist, recipient, core, delegation, end } = await loadFixture(sale)
     const manager = delegation.connect(artist)
+    expect(await manager.retrieveSubDelegationStatus(buyer, core, artist)).to.equal(false)
     await delegation.connect(buyer).registerDelegationAddress(core, artist, end, 998, true, 0)
     expect(await manager.retrieveSubDelegationStatus(buyer, core, artist)).to.equal(true)
     await manager.registerDelegationAddressUsingSubDelegation(buyer, core, recipient, end, 2, true, 0)

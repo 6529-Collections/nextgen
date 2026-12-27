@@ -12,10 +12,12 @@ interface ArrngReceiver {
 /// Local request router. Tests choose the words and the order of delivery.
 contract RandomnessProvider {
     uint256 private nextId = 41;
+    uint64 public lastSubscriptionId;
     mapping(uint256 => address) private consumers;
 
-    function requestRandomWords(bytes32, uint64, uint16, uint32, uint32 count) external returns (uint256) {
+    function requestRandomWords(bytes32, uint64 subscriptionId, uint16, uint32, uint32 count) external returns (uint256) {
         require(count == 1);
+        lastSubscriptionId = subscriptionId;
         return record();
     }
 

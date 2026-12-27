@@ -70,6 +70,13 @@ compares the names and files in both directions.
 | [Registry boundaries](../hardhat/test/registry-boundaries.test.js) | Tied timestamps, active entries, repeated grants and replacement events |
 | [Rendering boundaries](../hardhat/test/render-boundaries.test.js) | Script edits, dependency changes and provider requests across collections |
 | [Settlement boundaries](../hardhat/test/settlement-boundaries.test.js) | Refunds, split approvals, retries and withdrawals |
+| [Metadata lifecycle](../hardhat/test/metadata.test.js) | Editing and freezing collections, unminted tokens and pending images |
+| [Delegated exchanges](../hardhat/test/delegated-exchanges.test.js) | Owner approval, mint credits and grant scopes |
+| [Managed grants](../hardhat/test/grants.test.js) | Manager selection, locks, list updates and revocation events |
+| [Mint timing](../hardhat/test/mint-timing.test.js) | Percentage rounding and auction slots after airdrops |
+| [One wei settlement](../hardhat/test/one-wei.test.js) | Single artist payouts, tied bids and refunds |
+| [Provider configuration](../hardhat/test/providers.test.js) | Subscription changes, registry replacement and NXT results |
+| [Delegation readbacks](../hardhat/test/readbacks.test.js) | Lookup keys, active grants and registration order |
 
 ## Model runs
 
@@ -119,7 +126,9 @@ and confirm that both endpoints occur. The rebid model bounds the rounded
 increment between two consecutive integers. Both assume products and sums
 fit in Solidity. Neither proves the implementation or successful ETH delivery.
 
-The [mutation guide](testing/mutations.md) gives per-file scores, survivor
+The [systematic campaign](testing/systematic-mutations.md) checks 1,970
+generated edits on demand. CI verifies the inventory on every PR.
+The [fast mutation guide](testing/mutations.md) gives per-file scores, survivor
 analysis and commands for both trees. A separate [payout test](../hardhat/verification/mutations.js) recompiles the
 Hardhat Minter in memory. The original must match the build artifact and pass
 all four [examples](../hardhat/verification/payout.json). Each of six distinct
@@ -133,18 +142,18 @@ Linux. No model service runs in CI.
 See the [December 27 validation record](testing/2026-12-27.md) for the tested
 revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
-The ordinary run has 91 passing cases per tree and three separate historical
+The ordinary run has 111 passing cases per tree and three separate historical
 cases. The coverage reports below include the ordinary cases only. Each
 entry gives line coverage followed by branch coverage.
 
 | Source | Hardhat | Root |
 | --- | ---: | ---: |
-| NextGenCore | 97.97% / 83.67% | 97.97% / 83.67% |
-| MinterContract | 98.03% / 81.91% | 97.98% / 81.87% |
+| NextGenCore | 97.97% / 84.69% | 97.97% / 84.69% |
+| MinterContract | 100% / 85.64% | 100% / 85.16% |
 | NextGenAuctions | 100% / 80.95% | 100% / 80.95% |
 | NextGenAdmins | 100% / 85.71% | 100% / 85.71% |
-| NFTdelegation | 97.64% / 86.08% | 97.64% / 86.08% |
-| All instrumented files including libraries and examples | 84.18% / 68.75% | 84.12% / 68.64% |
+| NFTdelegation | 100% / 96.20% | 100% / 96.20% |
+| All instrumented files including libraries and examples | 85.40% / 72.40% | 85.35% / 72.18% |
 
 [Coverage minimums](../hardhat/scripts/coverage.js) apply to ten named modules
 in each tree. The historical build runs without instrumentation to preserve

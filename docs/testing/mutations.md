@@ -1,5 +1,8 @@
 # Mutation testing
 
+PRs run the fast checks below. The [systematic campaign](systematic-mutations.md)
+covers a broader inventory on demand.
+
 The December 27, 2026 campaign exercised the ten modules with
 [coverage minimums](../../hardhat/scripts/coverage.js) in each checkout.
 The tests detected 146 of 149 edits. Three survived the ordinary suite.

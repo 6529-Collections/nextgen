@@ -1,0 +1,57 @@
+{
+  "inventory": "f7fa1da0bf2ce2ece24a02b65dbe0be6d29f4f18b9d47d1db65924eaa3efdab0",
+  "executables": "96705f83681cabdf938546ad93b67e3fa6d5e46f2d235d7984f1824b9d002ee6",
+  "files": {
+    "MinterContract.sol": {
+      "generated": 396,
+      "distinct": 379,
+      "assertion": 250,
+      "revert": 117,
+      "survived": 12,
+      "oversized": 0
+    },
+    "NextGenAuctions.sol": {
+      "generated": 52,
+      "distinct": 50,
+      "assertion": 42,
+      "revert": 8,
+      "survived": 0,
+      "oversized": 0
+    }
+  },
+  "excluded": {
+    "MinterContract.mint.comparison.11": "MinterContract.mint.branch.2",
+    "MinterContract.mint.comparison.14": "MinterContract.mint.branch.3",
+    "MinterContract.mint.comparison.22": "MinterContract.mint.branch.4",
+    "MinterContract.mint.comparison.23": "MinterContract.mint.branch.5",
+    "MinterContract.excludeTokensOrResetLD.comparison.0": "MinterContract.excludeTokensOrResetLD.branch.0",
+    "MinterContract.initializeExternalBurnOrSwap.number.1": "out-of-bounds",
+    "MinterContract.burnOrSwapExternalToMint.comparison.2": "MinterContract.burnOrSwapExternalToMint.branch.0",
+    "MinterContract.burnOrSwapExternalToMint.comparison.3": "MinterContract.burnOrSwapExternalToMint.branch.1",
+    "MinterContract.burnOrSwapExternalToMint.number.1": "out-of-bounds",
+    "MinterContract.acceptAddressesAndPercentages.comparison.2": "MinterContract.acceptAddressesAndPercentages.branch.0",
+    "MinterContract.acceptAddressesAndPercentages.comparison.3": "MinterContract.acceptAddressesAndPercentages.branch.1",
+    "MinterContract.updateContracts.comparison.0": "MinterContract.updateContracts.branch.0",
+    "MinterContract.getPrice.comparison.0": "MinterContract.getPrice.branch.0",
+    "MinterContract.getPrice.comparison.4": "MinterContract.getPrice.branch.2",
+    "MinterContract.getPrice.comparison.6": "MinterContract.getPrice.branch.3",
+    "MinterContract.getPrice.comparison.8": "MinterContract.getPrice.branch.4",
+    "MinterContract.getPrice.comparison.10": "MinterContract.getPrice.branch.5",
+    "NextGenAuctions.participateToAuction.comparison.4": "NextGenAuctions.participateToAuction.branch.0",
+    "NextGenAuctions.participateToAuction.comparison.9": "NextGenAuctions.participateToAuction.branch.1"
+  },
+  "survivors": [
+    "MinterContract.airDropTokens.index.3",
+    "MinterContract.mint.statement.0",
+    "MinterContract.mint.number.1",
+    "MinterContract.mint.number.5",
+    "MinterContract.mint.statement.13",
+    "MinterContract.burnOrSwapExternalToMint.statement.3",
+    "MinterContract.burnOrSwapExternalToMint.number.2",
+    "MinterContract.proposePrimaryAddressesAndPercentages.statement.7",
+    "MinterContract.proposeSecondaryAddressesAndPercentages.statement.7",
+    "MinterContract.getPrice.statement.1",
+    "MinterContract.getPrice.comparison.7",
+    "MinterContract.getPrice.comparison.9"
+  ]
+}
