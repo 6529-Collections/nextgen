@@ -13,9 +13,9 @@
     "MinterContract.sol": {
       "generated": 411,
       "distinct": 393,
-      "assertion": 263,
+      "assertion": 271,
       "revert": 118,
-      "survived": 12,
+      "survived": 4,
       "oversized": 0
     },
     "NextGenAuctions.sol": {
@@ -37,9 +37,9 @@
     "DependencyRegistry.sol": {
       "generated": 9,
       "distinct": 9,
-      "assertion": 6,
+      "assertion": 7,
       "revert": 2,
-      "survived": 1,
+      "survived": 0,
       "oversized": 0
     },
     "NFTdelegation.sol": {
@@ -183,19 +183,10 @@
   },
   "survivors": [
     "NextGenCore.setCollectionData.statement.7",
-    "MinterContract.airDropTokens.index.3",
-    "MinterContract.mint.statement.0",
-    "MinterContract.mint.number.1",
-    "MinterContract.mint.number.5",
-    "MinterContract.mint.statement.13",
-    "MinterContract.burnOrSwapExternalToMint.statement.3",
-    "MinterContract.burnOrSwapExternalToMint.number.2",
     "MinterContract.proposePrimaryAddressesAndPercentages.statement.7",
     "MinterContract.proposeSecondaryAddressesAndPercentages.statement.7",
     "MinterContract.getPrice.statement.1",
     "MinterContract.getPrice.comparison.7",
-    "MinterContract.getPrice.comparison.9",
-    "DependencyRegistry.addDependency.statement.0",
     "NFTdelegation.registerDelegationAddressUsingSubDelegation.comparison.0",
     "NFTdelegation.registerDelegationAddressUsingSubDelegation.comparison.3",
     "NFTdelegation.revokeDelegationAddress.statement.3",

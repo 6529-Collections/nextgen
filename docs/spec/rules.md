@@ -47,6 +47,9 @@ of the rule it covers.
 | EXC-04 | Before and after the public sale, both exchanges leave the source token and approval intact. | Both | `Exchange boundaries leaves source tokens untouched outside the replacement sale window` |
 | EXC-05 | Either use case (1 or 2) permits a delegate to swap at global or collection scope. The original owner receives the replacement and the public mint credit. | Both | `Delegated exchanges accepts either use case independently at global and collection scope` |
 | EXC-06 | The owner must also approve the minter to transfer the token. The delegate pays and the owner's allowlist count increases. | Both | `Delegated exchanges requires separate token approval and credits the owner's allowlist count` |
+| EXC-07 | Public exchanges pass phase 2 and the original owner to Core. | Both | `Mint integration sends phase two and the token owner to Core for a public exchange` |
+| EXC-08 | Each airdrop row sends its own salt to Core. | Both | `Mint integration forwards a distinct salt for each airdrop row` |
+| EXC-09 | A missing salt on the second row cancels the entire airdrop. | Both | `Mint integration rolls back the whole airdrop when the second salt is missing` |
 | ART-01 | The renderer assembles dependencies, token data and scripts in order. | Both | `Rendering and randomness assembles dependency chunks, metadata and the embedded HTML in order` |
 | ART-02 | The local ARRNG provider records configuration and request funding. | Both | `Configuration readback configures provider parameters and funds an ARRNG request locally` |
 | ART-03 | Each pending token receives its own callback result even when responses arrive in reverse order. | Both | `Rendering and randomness VRF resolves two pending tokens in reverse order exactly once`<br>`Rendering and randomness ARRNG resolves two pending tokens in reverse order exactly once` |
@@ -63,6 +66,7 @@ of the rule it covers.
 | ART-14 | VRF and ARRNG take configuration changes from the replacement admin registry. | Both | `Provider configuration moves VRF and ARRNG configuration to the replacement admin registry` |
 | ART-15 | VRF sends the configured subscription ID to the provider on the next request. | Both | `Provider configuration sends the current subscription ID with each VRF request` |
 | ART-16 | Each NXT word and number uses the inputs from its own issuance block. | Both | `Provider configuration matches the NXT word and number to the block that issued each token` |
+| ART-17 | The registry stores the dependency key in the first word of the script record. | Both | `Mint integration stores the dependency name alongside its script` |
 
 ## Delegation registry
 
@@ -97,6 +101,7 @@ of the rule it covers.
 | MNT-05 | If the last airdrop exceeds supply the whole batch rolls back. | Both | `Public sale rolls back a multi-recipient airdrop when the final batch exceeds supply` |
 | MNT-06 | An allowlist proof binds account, quantity and data to the root. | Both | `Allowlist and delegation binds account, allowance, data and sibling to the root` |
 | MNT-07 | Accepted delegates share the principal’s allowance. A revoked grant no longer qualifies. | Both | `Allowlist and delegation shares the principal allowance across global and collection grants`<br>`Allowlist and delegation applies collection delegation to the principal and respects revocation` |
+| MNT-08 | The Minter passes public phase 2 and the recipient to Core. | Both | `Mint integration sends phase two to Core for a public purchase` |
 | PRC-01 | A zero periodic rate keeps the unit price flat. Unused periods carry forward. | Both | `Pricing keeps a zero-rate periodic price flat across a paid mint`<br>`Pricing limits periodic orders and carries unused periods forward` |
 | PRC-02 | Linear discounts count whole periods and stop at the floor. Interpolated quotes follow the elapsed interval. | Both | `Pricing quotes linear steps, the floor and the post-sale fallback`<br>`Pricing quotes interpolated steps, the floor and the post-sale fallback`<br>`Generated price quotes matches linear discounts and the floor for large wei amounts, seed 2917` |
 | PRC-03 | A batch uses the discounted price at mint time. The last discount stops at the floor even when the remaining difference is less than one full step. | Both | `Price boundaries charges the discounted batch price and clamps the last partial discount` |
@@ -104,6 +109,8 @@ of the rule it covers.
 | PRC-05 | Excluded airdrops leave both the periodic clock and the price unchanged. Resetting the clock preserves the exclusions. | Both | `Price boundaries excludes airdrops from both the periodic clock and the rounded price` |
 | PRC-06 | Allowlist rules take priority when phases overlap. A public order must fit in the remaining supply. | Both | `Price boundaries applies allowlist priority during overlap and refuses a batch past the final index` |
 | PRC-07 | A 1% rate adds one wei to a price of 199 wei after the first mint and another wei after the next mint. | Both | `Mint timing increments the periodic price at the smallest positive percentage` |
+| PRC-08 | The first periodic slot starts at the allowlist start even if public access opens earlier. | Both | `Mint integration waits for the first periodic slot even when public access opens earlier` |
+| PRC-09 | A zero rate returns the base quote even before supply catches up to exclusions. | Both | `Mint integration quotes a zero rate before the excluded supply arrives` |
 | LED-01 | Issued supply, owners, balances, payer counts and proceeds follow the ordered calls, including rejected underpayments. | Both | `Ledger invariants matches the independent model for seed 6529`<br>`Ledger invariants matches the independent model for seed 6530`<br>`Ledger invariants matches the independent model for seed 6531` |
 
 ## Auctions and settlement

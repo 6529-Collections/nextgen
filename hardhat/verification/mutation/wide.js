@@ -51,9 +51,11 @@ async function main() {
   assert(["hardhat", "root"].includes(tree))
   const workers = Number(process.env.MUTATION_WORKERS || 2)
   assert(Number.isInteger(workers) && workers >= 1 && workers <= 40)
-  assert(Number.isInteger(+size) && Number.isInteger(+shard) && +shard >= 0 && +shard < +size)
   const all = await cases(tree)
-  const queue = all.filter((_, i) => i % +size === +shard)
+  const review = shard === "review" && require("./review")(tree, all, require("./baseline-" + tree + ".json"))
+  if (review) assert.equal(process.argv.length, 5, "Run the review without sharding")
+  else assert(Number.isInteger(+size) && Number.isInteger(+shard) && +shard >= 0 && +shard < +size)
+  const queue = review ? review.selected : all.filter((_, i) => i % +size === +shard)
   assert(queue.length > 0)
   fs.mkdirSync(output, { recursive: true })
   const save = (id, record) => fs.writeFileSync(path.join(output, id + ".json"), JSON.stringify(record) + "\n", { flag: "wx" })
@@ -75,6 +77,7 @@ async function main() {
         outcome = { result: "invalid" }
       }
       save(edit.id, { edit, ...outcome })
+      if (review) review.check(edit.id, outcome)
       console.log(edit.id, outcome.result)
     }
   }

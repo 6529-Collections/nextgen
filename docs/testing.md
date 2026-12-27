@@ -73,6 +73,7 @@ compares the names and files in both directions.
 | [Metadata lifecycle](../hardhat/test/metadata.test.js) | Editing and freezing collections, unminted tokens and pending images |
 | [Delegated exchanges](../hardhat/test/delegated-exchanges.test.js) | Owner approval, mint credits and grant scopes |
 | [Managed grants](../hardhat/test/grants.test.js) | Manager selection, locks, list updates and revocation events |
+| [Mint integration](../hardhat/test/survivors.test.js) | Core arguments, airdrop rollback, periodic quotes, timing and registry storage |
 | [Mint timing](../hardhat/test/mint-timing.test.js) | Percentage rounding and auction slots after airdrops |
 | [One wei settlement](../hardhat/test/one-wei.test.js) | Single artist payouts, tied bids and refunds |
 | [Provider configuration](../hardhat/test/providers.test.js) | Subscription changes, registry replacement and NXT results |
@@ -142,7 +143,7 @@ Linux. No model service runs in CI.
 See the [December 27 validation record](testing/2026-12-27.md) for the tested
 revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
-The ordinary run has 111 passing cases per tree and three separate historical
+The ordinary run has 118 passing cases per tree and three separate historical
 cases. The coverage reports below include the ordinary cases only. Each
 entry gives line coverage followed by branch coverage.
 
