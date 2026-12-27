@@ -4,7 +4,7 @@ Start with the [local mint](../README.md#try-a-mint) and [test map](testing.md#t
 Keep work on a branch and use a pull request for main. Follow the
 [repository instructions](../AGENTS.md) for authorized merges.
 
-For a documentation error or reproducible test failure, [open an issue](https://github.com/6529-Collections/nextgen/issues)
+For a documentation error or reproducible test failure, [open an issue](https://github.com/6529-Collections/6529-nextgen/issues)
 with the revision, command and expected result. For a suspected security issue,
 contact the maintainers privately before sharing details. Keep credentials,
 wallet data and nonpublic RPC addresses out of reports.
