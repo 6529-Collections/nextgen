@@ -57,6 +57,11 @@ async function runRules({ historical }, hre) {
   const failures = await hre.run("test", { testFiles })
   assert.equal(failures, 0, "Fix failing tests before comparing the rule index")
   compare(rules, target, passed, process.env.NEXTGEN_DEEP === "true")
+  if (historical) {
+    const ids = new Set(rules.filter(r => r.scope === "Historical").map(r => r.id))
+    for (let n = 1; n <= 9; n++) assert(ids.has("HIS-0" + n), "Missing historical rule " + n)
+    assert(passed.length >= 9, "Historical behavior floor")
+  }
   console.log(target, passed.length, "passing cases match the rule index.")
 }
 

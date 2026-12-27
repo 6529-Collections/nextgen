@@ -142,6 +142,12 @@ of the rule it covers.
 | HIS-01 | Public gifts charge the sender, return the excess and respect the cap. | Historical | `Minter 1.10 charges for gifts, refunds excess and stops at the cap` |
 | HIS-02 | The auction mint takes an end time at least 600 seconds ahead. The ABI omits the extension method. | Historical | `Minter 1.10 takes an absolute deadline at least 600 seconds ahead without an extension method` |
 | HIS-03 | Separate setters change the Core and the admin registry. | Historical | `Minter 1.10 rotates the Core and admin registry through separate setters` |
+| HIS-04 | Public mints include both endpoint blocks and reject orders immediately outside them. | Historical | `Minter 1.10 enforces the public opening and closing blocks` |
+| HIS-05 | An approved delegate uses the principal's single allowance. A later public mint uses a separate count. | Historical | `Minter 1.10 applies a delegated allowlist credit once and separates the public count` |
+| HIS-06 | Linear discounts apply on the period boundary and stop at the configured floor. | Historical | `Minter 1.10 charges the declining price and clamps the final discount` |
+| HIS-07 | Excluded airdrops consume supply without advancing the periodic price or slot. | Historical | `Minter 1.10 excludes an airdrop from periodic pricing and mint timing` |
+| HIS-08 | An internal exchange burns the old token, preserves the first purchase count and credits the second collection. | Historical | `Minter 1.10 preserves the purchase count and credits the replacement after a burn` |
+| HIS-09 | Only an approved proposal can settle proceeds. A single payment empties the collection ledger. | Historical | `Minter 1.10 requires approval and settles the primary proceeds once` |
 
 ## Open questions
 

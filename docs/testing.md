@@ -33,6 +33,7 @@ npm run test:mutations
 | `npm run permissions` | Checks [administrative methods](permissions.md) against both builds. Run after `npm run build`. |
 | `npm run check` | Checks docs, runs both suites and the historical Minter, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
 | `npm run test:historical` | Rebuilds and tests [Minter 1.10](../hardhat/historical/minter.test.js) on a local chain. |
+| `npm run test:ledger` | Runs the [independent Foundry ledger](testing/historical.md) manually against Minter 1.10. |
 | `npm run test:mutations` | Checks payout examples against the original and six temporary builds. |
 | `npm run mutate -- hardhat` and `npm run mutate -- root` | Run the [mutation campaigns](testing/mutations.md) after `npm run build`. |
 | `npm run coverage:root` | Instruments the root tree and checks its own report in the repository root. |
@@ -143,7 +144,7 @@ Linux. No model service runs in CI.
 See the [December 27 validation record](testing/2026-12-27.md) for the tested
 revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
-The ordinary run has 118 passing cases per tree and three separate historical
+The ordinary run has 118 passing cases per tree and nine separate historical
 cases. The coverage reports below include the ordinary cases only. Each
 entry gives line coverage followed by branch coverage.
 
@@ -157,8 +158,8 @@ entry gives line coverage followed by branch coverage.
 | All instrumented files including libraries and examples | 85.40% / 72.40% | 85.35% / 72.18% |
 
 [Coverage minimums](../hardhat/scripts/coverage.js) apply to ten named modules
-in each tree. The historical build runs without instrumentation to preserve
-the runtime hash.
+in each tree. The [historical check](testing/historical.md) measures successful
+scenarios without instrumenting the archived runtime.
 
 The [provider double](../hardhat/test/fixtures/RandomnessProvider.sol) controls
 request IDs and delivery order. These tests do not establish real fees, coordinator

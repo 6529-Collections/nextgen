@@ -1,32 +1,9 @@
-const fs = require("node:fs")
-const path = require("node:path")
 const { expect } = require("chai")
 const { ethers } = require("hardhat")
 const { loadFixture, time } = require("@nomicfoundation/hardhat-network-helpers")
 const { stack, addCollection, mint, first } = require("../test/fixtures/collection")
 const record = require("../../docs/mainnet.json").contracts.minter
-const solc = require("solc-0.8.19")
-
-// Sourcify standard input, flat source names and original CRLF bytes. The six
-// imported interfaces/libraries already exist in this checkout. Fail on drift.
-function rebuild() {
-  expect(solc.version()).to.equal(record.compiler + ".Emscripten.clang")
-  const sources = { "MinterContract.sol": { content: require("./minter-1.10.json").join("\r\n") } }
-  for (const name of ["IERC165", "IERC721", "MerkleProof", "INextGenCore", "INextGenAdmins", "IDelegationManagementContract"]) {
-    const file = name + ".sol"
-    const raw = fs.readFileSync(path.join(__dirname, "../smart-contracts", file), "utf8")
-    sources[file] = { content: raw.replace(/\r?\n/g, "\r\n") }
-  }
-  const settings = {
-    optimizer: { enabled: true, runs: record.runs }, evmVersion: "paris", metadata: { bytecodeHash: "ipfs" },
-    outputSelection: { "MinterContract.sol": { [record.name]: ["abi", "evm.bytecode.object", "evm.deployedBytecode.object"] } },
-  }
-  const result = JSON.parse(solc.compile(JSON.stringify({ language: "Solidity", sources, settings })))
-  expect((result.errors || []).filter(e => e.severity === "error")).to.deep.equal([])
-  const build = result.contracts["MinterContract.sol"][record.name]
-  expect(ethers.keccak256("0x" + build.evm.deployedBytecode.object)).to.equal(record.runtimeKeccak256)
-  return build
-}
+const rebuild = require("./rebuild")
 
 async function historicalSale() {
   const s = await loadFixture(stack)
@@ -44,6 +21,107 @@ async function historicalSale() {
 
 describe("Minter 1.10", function () {
   this.timeout(90000)
+
+  it("enforces the public opening and closing blocks", async function () {
+    const s = await loadFixture(historicalSale)
+    const start = (await time.latest()) + 20
+    await s.minter.setCollectionPhases(1, start, start, start, start + 10, ethers.ZeroHash)
+    await time.setNextBlockTimestamp(start - 1)
+    await expect(mint(s)).to.be.revertedWith("No minting")
+    await time.setNextBlockTimestamp(start)
+    await mint(s)
+    await time.setNextBlockTimestamp(start + 10)
+    await mint(s)
+    await time.setNextBlockTimestamp(start + 11)
+    await expect(mint(s)).to.be.revertedWith("No minting")
+    expect(await s.minter.collectionTotalAmount(1)).to.equal(2000)
+  })
+
+  it("applies a delegated allowlist credit once and separates the public count", async function () {
+    const s = await loadFixture(historicalSale)
+    const { artist, buyer, recipient, core, minter, delegation } = s
+    const end = (await time.latest()) + 40
+    const root = ethers.keccak256(ethers.solidityPackedKeccak256(
+      ["address", "uint256", "string"], [buyer.address, 1, "42"]))
+    await minter.setCollectionPhases(1, end - 60, end, end, end + 60, root)
+    const order = () => mint(s, { from: artist, to: recipient, data: "42", allowance: 1, delegator: buyer })
+    await expect(order()).to.be.revertedWith("No delegation")
+    await delegation.connect(buyer).registerDelegationAddress(core, artist, end, 2, true, 0)
+    await order()
+    await expect(order()).to.be.revertedWith("AL limit")
+    await time.setNextBlockTimestamp(end)
+    await mint(s)
+    expect(await core.ownerOf(first)).to.equal(recipient.address)
+    expect(await core.retrieveTokensMintedALPerAddress(1, buyer)).to.equal(1)
+    expect(await core.retrieveTokensMintedALPerAddress(1, artist)).to.equal(0)
+    expect(await core.retrieveTokensMintedPublicPerAddress(1, buyer)).to.equal(1)
+  })
+
+  it("charges the declining price and clamps the final discount", async function () {
+    const s = await loadFixture(historicalSale)
+    const start = (await time.latest()) + 10
+    await s.minter.setCollectionCosts(1, 1000, 225, 300, 10, 2, s.core)
+    await s.minter.setCollectionPhases(1, start, start, start, start + 30, ethers.ZeroHash)
+    await time.increaseTo(start + 9)
+    expect(await s.minter.getPrice(1)).to.equal(1000)
+    await time.setNextBlockTimestamp(start + 10)
+    await mint(s, { value: 700n })
+    await time.setNextBlockTimestamp(start + 30)
+    await mint(s, { value: 225n })
+    expect(await s.minter.collectionTotalAmount(1)).to.equal(925)
+    expect(await ethers.provider.getBalance(s.minter)).to.equal(925)
+  })
+
+  it("excludes an airdrop from periodic pricing and mint timing", async function () {
+    const s = await loadFixture(historicalSale)
+    const { minter, core, artist } = s
+    const start = (await time.latest()) + 20
+    await minter.setCollectionCosts(1, 1000, 100, 15, 60, 3, core)
+    await minter.setCollectionPhases(1, start, start, start, start + 600, ethers.ZeroHash)
+    await minter.airDropTokens([artist], ["0"], [7], 1, [1])
+    expect(await minter.getPrice(1)).to.equal(1150)
+    await minter.excludeTokensOrResetLD(1, 1, 1)
+    await time.setNextBlockTimestamp(start)
+    await mint(s)
+    expect(await minter.lastMintDate(1)).to.equal(start)
+    expect(await minter.getPrice(1)).to.equal(1150)
+    expect(await core.ownerOf(first)).to.equal(artist.address)
+    expect(await core.viewCirSupply(1)).to.equal(2)
+  })
+
+  it("preserves the purchase count and credits the replacement after a burn", async function () {
+    const s = await loadFixture(historicalSale)
+    const { minter, buyer, core } = s
+    const start = await time.latest()
+    await addCollection(s, 2, { start, end: start + 500 })
+    await mint(s)
+    const swap = () => minter.connect(buyer).burnToMint(1, first, 2, 0, { value: 1000 })
+    await expect(swap()).to.be.revertedWith("init err")
+    await minter.initializeBurn(1, 2, true)
+    await swap()
+    await expect(core.ownerOf(first)).to.be.revertedWith("ERC721: invalid token ID")
+    expect(await core.ownerOf(first * 2n)).to.equal(buyer.address)
+    expect(await core.totalSupplyOfCollection(1)).to.equal(0)
+    expect(await core.retrieveTokensMintedPublicPerAddress(1, buyer)).to.equal(1)
+    expect(await core.retrieveTokensMintedPublicPerAddress(2, buyer)).to.equal(1)
+    expect(await minter.collectionTotalAmount(2)).to.equal(1000)
+  })
+
+  it("requires approval and settles the primary proceeds once", async function () {
+    const s = await loadFixture(historicalSale)
+    const { minter, artist, buyer, recipient } = s
+    const [, , , , a, b] = await ethers.getSigners()
+    await mint(s)
+    await minter.setPrimaryAndSecondarySplits(1, 80, 20, 80, 20)
+    await minter.proposePrimaryAddressesAndPercentages(1, artist, buyer, recipient, 50, 20, 10)
+    await minter.proposeSecondaryAddressesAndPercentages(1, artist, buyer, recipient, 50, 20, 10)
+    const pay = () => minter.payArtist(1, a, b, 15, 5)
+    await expect(pay()).to.be.revertedWith("Accept Royalties")
+    await minter.acceptAddressesAndPercentages(1, true, true)
+    await expect(pay()).to.changeEtherBalances([minter, artist, buyer, recipient, a, b], [-1000, 500, 200, 100, 150, 50])
+    expect(await minter.collectionTotalAmount(1)).to.equal(0)
+    await expect(pay()).to.be.revertedWith("Collection Balance must be grater than 0")
+  })
 
   it("charges for gifts, refunds excess and stops at the cap", async function () {
     const s = await loadFixture(historicalSale)
