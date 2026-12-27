@@ -24,10 +24,16 @@ const rows = [{ issued: 1, burned: 1, outstanding: 0, cap: 2 }]
 test("sellout replay follows transfers and rejects gaps or stale owners", () => {
   const { replay } = require("./owners")
   const next = toBeHex(43, 32)
-  const issue = { ...mint, blockNumber: 10, logIndex: 2 }
-  const move = { topics: [transfer, owner, next, token], blockNumber: 10, logIndex: 3 }
+  const blockHash = id("block ten")
+  const issue = { ...mint, blockHash, transactionHash: id("issue"), blockNumber: 10, logIndex: 2 }
+  const move = { topics: [transfer, owner, next, token], blockHash, transactionHash: id("transfer"),
+    blockNumber: 10, logIndex: 3 }
   const check = logs => replay(logs, BigInt(token), 1)
-  assert.deepEqual(check([issue, move]).owners, [[BigInt(token), toBeHex(43, 20)]])
+  const result = check([issue, move])
+  assert.deepEqual(result.owners, [[BigInt(token), toBeHex(43, 20)]])
+  const expected = id([blockHash, id("issue"), "2", transfer, ZeroHash, owner, token].join("|"))
+  assert.equal(result.digest, expected)
+  assert.equal(check([issue]).digest, expected)
   assert.throws(() => check([move]), /previous owner/)
   assert.throws(() => check([issue, move, move]), /Out of order/)
   assert.throws(() => check([issue, move, { ...move, logIndex: 4 }]), /previous owner/)
