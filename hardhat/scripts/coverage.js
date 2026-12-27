@@ -5,7 +5,7 @@ const report = require(root ? "../../coverage.json" : "../coverage.json")
 // Istanbul report visible, including inherited and third-party code.
 const floors = {
   NextGenCore: [97, 79],
-  MinterContract: [92, 69],
+  MinterContract: [94, 70],
   NextGenAuctions: [90, 73],
   NextGenAdmins: [100, 78],
   DependencyRegistry: [100, 66],
@@ -13,7 +13,7 @@ const floors = {
   RandomizerNXT: [100, 64],
   RandomizerRNG: [100, 60],
   RandomizerVRF: [100, 61],
-  XRandoms: [85, null], // No branches in this source.
+  XRandoms: [100, null], // No branches in this source.
 }
 
 function check(name, type, counters, minimum) {

@@ -34,6 +34,7 @@ npm run test:mutations
 | `npm run check` | Checks docs, runs both suites and the historical Minter, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
 | `npm run test:historical` | Rebuilds and tests [Minter 1.10](../hardhat/historical/minter.test.js) on a local chain. |
 | `npm run test:mutations` | Checks payout examples against the original and six temporary builds. |
+| `npm run mutate -- hardhat` and `npm run mutate -- root` | Run the [mutation campaigns](testing/mutations.md) after `npm run build`. |
 | `npm run coverage:root` | Instruments the root tree and checks its own report in the repository root. |
 | `npm run coverage` | Instruments the Hardhat tree, writes `coverage/index.html` and `coverage.json` and enforces per-module minimums. |
 | `npm run example` | Creates a new in-memory chain, issues a token and verifies the result. |
@@ -112,7 +113,8 @@ and confirm that both endpoints occur. The rebid model bounds the rounded
 increment between two consecutive integers. Both assume products and sums
 fit in Solidity. Neither proves the implementation or successful ETH delivery.
 
-The [mutation test](../hardhat/verification/mutations.js) recompiles the
+The [mutation guide](testing/mutations.md) gives per-file scores, survivor
+analysis and commands for both trees. A separate [payout test](../hardhat/verification/mutations.js) recompiles the
 Hardhat Minter in memory. The original must match the build artifact and pass
 all four [examples](../hardhat/verification/payout.json). Each of six distinct
 edits to division or share selection must change an observed balance, the
@@ -125,18 +127,18 @@ Linux. No model service runs in CI.
 See the [December 27 validation record](testing/2026-12-27.md) for the tested
 revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
-The ordinary run has 58 passing cases per tree and three separate historical
+The ordinary run has 63 passing cases per tree and three separate historical
 cases. The coverage reports below include the ordinary cases only. Each
 entry gives line coverage followed by branch coverage.
 
 | Source | Hardhat | Root |
 | --- | ---: | ---: |
 | NextGenCore | 97.97% / 79.59% | 97.97% / 79.59% |
-| MinterContract | 92.91% / 69.68% | 92.74% / 69.23% |
+| MinterContract | 94.88% / 70.74% | 94.76% / 70.33% |
 | NextGenAuctions | 90.38% / 73.81% | 90.38% / 73.81% |
 | NextGenAdmins | 100% / 78.57% | 100% / 78.57% |
 | NFTdelegation | 96.63% / 81.65% | 96.63% / 81.65% |
-| All instrumented files including libraries and examples | 82.44% / 63.54% | 82.38% / 63.39% |
+| All instrumented files including libraries and examples | 82.83% / 63.80% | 82.76% / 63.65% |
 
 [Coverage minimums](../hardhat/scripts/coverage.js) apply to ten named modules
 in each tree. The historical build runs without instrumentation to preserve

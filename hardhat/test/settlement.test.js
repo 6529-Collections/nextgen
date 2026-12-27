@@ -28,8 +28,9 @@ describe("Auction", function () {
       await time.setNextBlockTimestamp(s.opens - 1)
       await expect(bid(s, s.buyer, 1000)).to.be.revertedWith("No Active Auction")
       await time.setNextBlockTimestamp(s.opens)
-      await expect(bid(s, s.buyer, 1000)).to.emit(s.auction, "Participate")
-        .withArgs(s.buyer.address, first, 1000)
+      const accepted = bid(s, s.buyer, 1000)
+      await expect(accepted).not.to.be.reverted
+      await expect(accepted).to.emit(s.auction, "Participate").withArgs(s.buyer.address, first, 1000)
     })
   } else {
     it("Hardhat requires at least 600 seconds and accepts bids immediately", async function () {
@@ -39,12 +40,23 @@ describe("Auction", function () {
       await time.setNextBlockTimestamp(now)
       await expect(s.minter.mintAndAuction(s.owner, "0", 1, 1, now + 599)).to.be.revertedWithoutReason()
       await time.setNextBlockTimestamp(now + 1)
-      await s.minter.mintAndAuction(s.owner, "0", 1, 1, now + 601)
+      await expect(s.minter.mintAndAuction(s.owner, "0", 1, 1, now + 601)).not.to.be.reverted
       expect(await s.minter.getAuctionEndTime(first)).to.equal(now + 601)
       await expect(bid(s, s.buyer, 1000)).to.emit(s.auction, "Participate")
         .withArgs(s.buyer.address, first, 1000)
     })
   }
+
+  it("accepts bids at the extension boundary and the deadline", async function () {
+    const s = await loadFixture(listed)
+    await time.setNextBlockTimestamp(s.closes - 120)
+    await expect(bid(s, s.artist, 1000)).not.to.be.reverted
+    const deadline = rootTree ? s.closes + 120 : s.closes
+    expect(await s.minter.getAuctionEndTime(first)).to.equal(deadline)
+    await time.setNextBlockTimestamp(deadline)
+    await expect(bid(s, s.buyer, 1050)).not.to.be.reverted
+    expect(await s.minter.getAuctionEndTime(first)).to.equal(deadline + 120)
+  })
 
   it("refunds the displaced bidder, extends the deadline and settles once", async function () {
     const s = await loadFixture(listed)

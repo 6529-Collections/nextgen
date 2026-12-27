@@ -15,7 +15,7 @@ of the rule it covers.
 
 | Rule | Expected behavior | Target | Passing cases |
 | --- | --- | --- | --- |
-| ADM-01 | The owner controls global grants. Collection grants stop at the collection boundary and end on revocation. | Both | `Authority and collection state separates owner, global admin and revocable collection grants` |
+| ADM-01 | The owner controls global grants. Collection grants stop at the collection boundary and end on revocation. | Both | `Authority and collection state separates owner, global admin and revocable collection grants`<br>`Authority and collection state records the deployer and changes global grants independently` |
 | ADM-02 | A batch gives a caller only the selected functions. Revoking the batch removes those permissions. | Both | `Authority and collection state limits a batch of function grants to the named selectors and revokes them` |
 | ADM-03 | Modules follow their new registry after a change. The old grant alone no longer suffices. | Both | `Configuration readback rotates the admin registry across modules and verifies the new grants` |
 | ADM-04 | Only the configured Minter can use the Core mint entry points. | Both | `Authority and collection state reserves Core minting for the minter even when the caller is an admin` |
@@ -35,9 +35,11 @@ of the rule it covers.
 | NFT-02 | Transfer clears approval. Burning reduces live supply and leaves the issued index consumed. | Both | `Ownership and exchanges clears approval on transfer and never reuses a burned index` |
 | NFT-03 | An internal exchange burns the original and preserves its owner and data on the replacement. | Both | `Ownership and exchanges burns internally into a new collection with the same owner and data` |
 | NFT-04 | An external exchange takes custody of the approved token and issues to its former owner. | Both | `Ownership and exchanges swaps an approved ERC721 into custody and mints to its original owner` |
+| NFT-05 | Internal exchanges include both public endpoints. External exchanges switch to public data at the allowlist end. | Both | `Ownership and exchanges accepts internal exchanges at both public endpoints`<br>`Ownership and exchanges changes external exchanges from allowlist to public at the exact boundary` |
 | ART-01 | The renderer assembles dependencies, token data and scripts in order. | Both | `Rendering and randomness assembles dependency chunks, metadata and the embedded HTML in order` |
 | ART-02 | The local ARRNG provider records configuration and request funding. | Both | `Configuration readback configures provider parameters and funds an ARRNG request locally` |
 | ART-03 | Each pending token receives its own callback result even when responses arrive in reverse order. | Both | `Rendering and randomness VRF resolves two pending tokens in reverse order exactly once`<br>`Rendering and randomness ARRNG resolves two pending tokens in reverse order exactly once` |
+| ART-04 | The word pool spans indexes 0 through 99. | Both | `Rendering and randomness returns the first and last pool words` |
 
 ## Delegation registry
 
@@ -75,6 +77,7 @@ of the rule it covers.
 | AUC-04 | A late bid extends the deadline. Only one claim can settle after the deadline. | Both | `Auction refunds the displaced bidder, extends the deadline and settles once` |
 | AUC-05 | A paused auction rejects bids. An active auction applies its configured minimum. | Both | `Auction honors a pause and a newly configured opening price` |
 | AUC-06 | Without a bid, the seller keeps the token. | Both | `Auction leaves an unbid token with the seller` |
+| AUC-07 | Bids at the extension boundary and the deadline qualify for the variant’s deadline update. | Both | `Auction accepts bids at the extension boundary and the deadline` |
 | PAY-01 | Settlement requires proposals and approval. It clears the credited amount once. | Both | `Primary proceeds requires two proposals, approves the artist split and pays all five recipients once` |
 | PAY-02 | Each payee receives its own rounded share. The Minter retains the rounding remainder. | Both | `Payout rounding settles five shares from 1000 wei`<br>`Payout rounding settles five shares from 199 wei`<br>`Payout rounding settles five shares from 12345 wei`<br>`Payout rounding settles five shares from 5001 wei` |
 

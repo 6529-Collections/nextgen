@@ -97,7 +97,9 @@ describe("Configuration readback", function () {
       await expect(action(buyer)).to.be.revertedWith("Not allowed")
       await action(artist)
     }
+    expect(await randomizer.gencoreContract()).to.equal(core.target)
     await randomizer.connect(artist).updateRandomsContract(s.contracts.hhRandoms)
+    expect(await randomizer.randoms()).to.equal(s.contracts.hhRandoms.target)
     await mint(s)
     expect(await core.retrieveTokenHash(first)).not.to.equal(ethers.ZeroHash)
   })

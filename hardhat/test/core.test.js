@@ -17,12 +17,26 @@ describe("Authority and collection state", function () {
     await expect(minter.setCollectionPhases(1, 1, 2, 3, 4, ethers.ZeroHash)).to.be.revertedWith("Set Costs")
   })
 
+  it("records the deployer and changes global grants independently", async function () {
+    const [owner, artist] = await ethers.getSigners()
+    const admin = await ethers.deployContract("NextGenAdmins")
+    expect(await admin.retrieveGlobalAdmin(owner)).to.equal(true)
+    expect(await admin.retrieveGlobalAdmin(artist)).to.equal(false)
+    for (const granted of [true, false]) {
+      await admin.registerAdmin(artist, granted)
+      expect(await admin.retrieveGlobalAdmin(artist)).to.equal(granted)
+      expect(await admin.retrieveGlobalAdmin(owner)).to.equal(true)
+    }
+  })
+
   it("separates owner, global admin and revocable collection grants", async function () {
     const { core, admin, buyer, artist } = await loadFixture(sale)
     await create(core)
     await admin.registerAdmin(artist, true)
+    expect(await admin.retrieveGlobalAdmin(artist)).to.equal(true)
     await expect(admin.connect(artist).registerAdmin(buyer, true)).to.be.revertedWith("Ownable: caller is not the owner")
     await admin.connect(artist).registerCollectionAdmin(1, buyer, true)
+    expect(await admin.retrieveCollectionAdmin(buyer, 1)).to.equal(true)
     const update = id => core.connect(buyer).setCollectionData(id, artist, 3, 10, 0)
     await update(1)
     expect(await core.viewMaxAllowance(1)).to.equal(3)
@@ -38,6 +52,7 @@ describe("Authority and collection state", function () {
     const { core, admin, buyer } = await loadFixture(sale)
     const selectors = ["createCollection", "changeMetadataView"].map(name => core.interface.getFunction(name).selector)
     await admin.registerBatchFunctionAdmin(buyer, selectors, true)
+    for (const selector of selectors) expect(await admin.retrieveFunctionAdmin(buyer, selector)).to.equal(true)
     const delegated = core.connect(buyer)
     await expect(create(delegated)).to.emit(core, "CollectionCreated").withArgs(2)
     await delegated.changeMetadataView(1, true)
@@ -129,6 +144,43 @@ describe("Ownership and exchanges", function () {
     expect(await minter.collectionTotalAmount(2)).to.equal(1000)
   })
 
+  it("accepts internal exchanges at both public endpoints", async function () {
+    const s = await loadFixture(sale)
+    const { minter, buyer, core } = s
+    const start = s.end - 100
+    await addCollection(s, 2, { start, end: s.end })
+    await minter.airDropTokens([buyer], ["42"], [1], 1, [2])
+    await minter.initializeBurn(1, 2, true)
+    for (const [offset, date] of [start, s.end].entries()) {
+      await time.setNextBlockTimestamp(date)
+      await expect(minter.connect(buyer).burnToMint(1, first + BigInt(offset), 2, 0, { value: 1000 }))
+        .not.to.be.reverted
+    }
+    expect(await core.totalSupplyOfCollection(2)).to.equal(2)
+    expect(await core.totalSupplyOfCollection(1)).to.equal(0)
+  })
+
+  it("changes external exchanges from allowlist to public at the exact boundary", async function () {
+    const s = await loadFixture(sale)
+    const { core, minter, buyer, recipient } = s
+    const start = s.end - 200
+    const boundary = start + 100
+    const leaf = ethers.keccak256(ethers.solidityPackedKeccak256(["uint256", "string"], [first, "42"]))
+    await addCollection(s, 2)
+    await minter.setCollectionPhases(2, start, boundary, boundary, s.end, leaf)
+    await mint(s, { count: 3 })
+    await core.connect(buyer).setApprovalForAll(minter, true)
+    await minter.initializeExternalBurnOrSwap(core, 1, 2, first, first + 2n, recipient, true)
+    for (const [offset, date] of [start, boundary, s.end].entries()) {
+      const index = BigInt(offset)
+      await time.setNextBlockTimestamp(date)
+      await expect(minter.connect(buyer).burnOrSwapExternalToMint(core, 1, first + index, 2, "42", [], 0,
+        { value: 1000 })).not.to.be.reverted
+      expect(await core.tokenData(2n * first + index)).to.equal(offset ? '"public"' : "42")
+      expect(await core.ownerOf(first + index)).to.equal(recipient.address)
+    }
+  })
+
   it("swaps an approved ERC721 into custody and mints to its original owner", async function () {
     const s = await loadFixture(sale)
     const { core, minter, buyer, recipient } = s
@@ -144,6 +196,13 @@ describe("Ownership and exchanges", function () {
 })
 
 describe("Rendering and randomness", function () {
+  it("returns the first and last pool words", async function () {
+    const { contracts: { hhRandoms } } = await loadFixture(stack)
+    expect(await hhRandoms.returnIndex(0)).to.equal("Acai")
+    expect(await hhRandoms.returnIndex(99)).to.equal("Watermelon")
+    await expect(hhRandoms.returnIndex(100)).to.be.revertedWithPanic(0x32)
+  })
+
   it("assembles dependency chunks, metadata and the embedded HTML in order", async function () {
     const s = await loadFixture(sale)
     const { registry, core } = s
