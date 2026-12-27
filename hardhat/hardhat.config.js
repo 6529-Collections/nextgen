@@ -1,9 +1,13 @@
 require("@nomicfoundation/hardhat-toolbox")
-const { subtask } = require("hardhat/config")
+const { subtask, task } = require("hardhat/config")
 const {
   TASK_COMPILE_SOLIDITY_GET_SOLC_BUILD,
   TASK_COMPILE_SOLIDITY_GET_SOURCE_PATHS,
 } = require("hardhat/builtin-tasks/task-names")
+
+task("rules", "Check the specification against passing Mocha cases")
+  .addFlag("historical", "Run only the historical Minter cases")
+  .setAction(require("./scripts/rules").runRules)
 
 // Keep local provider doubles outside both published source trees.
 subtask(TASK_COMPILE_SOLIDITY_GET_SOURCE_PATHS, async (_, hre, runSuper) => [

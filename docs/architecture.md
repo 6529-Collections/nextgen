@@ -42,6 +42,10 @@ flowchart LR
 
 ## Who can do what
 
+The [permissions table](permissions.md) lists administrative methods and their
+selectors from both builds. The [rule index](spec/rules.md#authority-and-configuration)
+links the grant and revocation rules to tests.
+
 | Actor | Scope and examples |
 | --- | --- |
 | Admin registry owner | Grants and revokes global admins with `registerAdmin`. The original deployer also receives a global grant. Ownership and that grant are separate state. |

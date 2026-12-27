@@ -20,7 +20,9 @@ wallet data and nonpublic RPC addresses out of reports.
    Use relative block times, bigint amounts and observable outcomes. Pair success
    with a boundary or failure case. Check ownership and balances after settlement.
 3. Give each top-level suite a literal double-quoted `describe` title and add it
-   to the [test map](testing.md#test-map). Keep provider doubles under
+   to the [test map](testing.md#test-map). Add each full Mocha title to one
+   [rule](spec/rules.md) for the appropriate target. Give an untested behavior
+   a gap ID and link to the closest evidence. Keep provider doubles under
    [test fixtures](../hardhat/test/fixtures). Use disposable local accounts only.
 4. From `hardhat/`, run `npm run check`, `npm run example`, `npm run coverage`
    and `npm run coverage:root`. For payout changes, run the
@@ -35,6 +37,11 @@ It records the ABI digest, readable signatures, event topics, storage slots,
 offsets and struct fields. Identical interfaces and layouts share a section.
 Implementation changes can preserve all of these values.
 
+After building both trees, run `npm run permissions`. If the declared roles or
+selectors changed intentionally, run `npm run permissions -- --write` and review
+[the table](permissions.md). Check the actual modifier bodies and the
+corresponding tests before accepting a change.
+
 If a change is intentional, run `npm run snapshots` from `hardhat/`, review
 `git diff -- ../docs/interfaces.md` and rerun `npm run check`. Check the meaning
 of renamed parameters, changes to emitted events and compatibility of stored
@@ -45,7 +52,10 @@ data. Avoid committing build artifacts, coverage output, local paths or secrets.
 From `hardhat/`, run `npm run docs` and execute the commands you changed.
 The checker covers relative inline Markdown links and npm script names in
 the README, the [contributor guide](../CONTRIBUTING.md) and Markdown files
-under `docs/`. Verify external destinations separately.
+under `docs/`. The [fact checks](../hardhat/scripts/facts.js) also compare
+the README and mainnet record with the saved catalogue. Verify external
+destinations separately. After a new validation run, publish a dated record
+under `docs/testing/` with the revision, commands, outcomes and limits.
 
 The Writing workflow runs [6529 Writer v0.10.2](https://github.com/6529-Collections/6529-writer/tree/v0.10.2)
 on every tracked Markdown file for each pull request. To run the same check
