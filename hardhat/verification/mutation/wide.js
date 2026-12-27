@@ -66,18 +66,18 @@ async function main() {
   console.log(tree, queue.length, "edits,", baseline.passed.length, "baseline checks")
   let invalid = 0
   async function worker() {
-    while (queue.length) {
+    while (queue.length && !(review && invalid)) {
       const edit = queue.shift()
       let outcome
       try {
         outcome = classify(await trial(tree, edit), baseline.passed)
+        if (review) review.check(edit.id, outcome)
       } catch (e) {
         invalid++
         console.error(edit.id, e.message.slice(0, 1200))
         outcome = { result: "invalid" }
       }
       save(edit.id, { edit, ...outcome })
-      if (review) review.check(edit.id, outcome)
       console.log(edit.id, outcome.result)
     }
   }

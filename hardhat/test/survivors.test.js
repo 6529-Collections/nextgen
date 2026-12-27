@@ -19,12 +19,13 @@ describe("Mint integration", function () {
 
   it("sends phase two and the token owner to Core for a public exchange", async function () {
     const s = await loadFixture(sale)
-    const { core, minter, buyer, recipient } = s
+    const { core, minter, buyer, recipient, artist, delegation, end } = s
     await mint(s)
     await minter.initializeExternalBurnOrSwap(core, 1, 1, first, first, recipient, true)
     await core.connect(buyer).approve(minter, first)
+    await delegation.connect(buyer).registerDelegationAddress(core, artist, end, 2, true, 0)
     const recorder = await recordCalls(minter)
-    await expect(minter.connect(buyer).burnOrSwapExternalToMint(core, 1, first, 1, "0", [], 7, { value: price }))
+    await expect(minter.connect(artist).burnOrSwapExternalToMint(core, 1, first, 1, "0", [], 7, { value: price }))
       .to.emit(recorder, "Minted").withArgs(1, buyer.address, 2)
     expect(await core.ownerOf(first)).to.equal(recipient.address)
   })
