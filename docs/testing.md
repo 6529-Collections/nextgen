@@ -139,12 +139,12 @@ entry gives line coverage followed by branch coverage.
 
 | Source | Hardhat | Root |
 | --- | ---: | ---: |
-| NextGenCore | 97.97% / 79.59% | 97.97% / 79.59% |
-| MinterContract | 94.88% / 70.74% | 94.76% / 70.33% |
-| NextGenAuctions | 90.38% / 73.81% | 90.38% / 73.81% |
-| NextGenAdmins | 100% / 78.57% | 100% / 78.57% |
-| NFTdelegation | 96.63% / 81.65% | 96.63% / 81.65% |
-| All instrumented files including libraries and examples | 82.83% / 63.80% | 82.76% / 63.65% |
+| NextGenCore | 97.97% / 83.67% | 97.97% / 83.67% |
+| MinterContract | 98.03% / 81.91% | 97.98% / 81.87% |
+| NextGenAuctions | 100% / 80.95% | 100% / 80.95% |
+| NextGenAdmins | 100% / 85.71% | 100% / 85.71% |
+| NFTdelegation | 97.64% / 86.08% | 97.64% / 86.08% |
+| All instrumented files including libraries and examples | 84.18% / 68.75% | 84.12% / 68.64% |
 
 [Coverage minimums](../hardhat/scripts/coverage.js) apply to ten named modules
 in each tree. The historical build runs without instrumentation to preserve
