@@ -81,8 +81,9 @@ uses the [verified source](https://sourcify.dev/server/v2/contract/1/0x6113Fd2c9
 of Minter 1.10. The [fixture](../hardhat/historical/minter-1.10.json) stores
 its lines including trailing spaces. The suite restores CRLF line endings
 for the Minter and six imports, then checks the compiled and locally
-deployed runtime hashes against the record. It tests gifts, refunds, supply,
-auction deadlines and changes to the Core and admin registry.
+deployed runtime hashes against the record. The [nine historical cases](spec/rules.md#historical-minter-110)
+cover access windows, delegation, prices, airdrops, gifts, refunds, supply,
+exchanges, payouts, auction deadlines and registry changes.
 
 The local test uses new accounts, a local Core, the checkout's delegation
 registry and a fictional sale. It does not reproduce the original storage,

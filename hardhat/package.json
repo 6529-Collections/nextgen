@@ -9,6 +9,7 @@
     "test:hardhat": "hardhat test",
     "test:root": "hardhat --config hardhat.root.config.js test",
     "test:historical": "hardhat test historical/minter.test.js",
+    "test:ledger": "node historical/ledger.js",
     "test:mutations": "hardhat test verification/mutations.js",
     "mutate": "node verification/mutation/run.js",
     "mutate:wide": "node verification/mutation/wide.js",

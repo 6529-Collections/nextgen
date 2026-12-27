@@ -50,7 +50,7 @@ run offline after installation. Hardhat 2.18.0 warns about Node 22.
 | How do I read a token or follow a sale? | [Integration guide](docs/integration.md) |
 | What does each checkout build expose? | [Interfaces and storage](docs/interfaces.md) |
 | Which rules have tests? | [Behavior and test index](docs/spec/rules.md) and [open questions](docs/spec/rules.md#open-questions) |
-| How can I repeat the checks? | [Testing guide](docs/testing.md) and [validation record](docs/testing/2026-12-27.md) |
+| How can I repeat the checks? | [Testing guide](docs/testing.md) and [Minter validation record](docs/testing/historical.md) |
 | How can I contribute a test? | [Contributor guide](CONTRIBUTING.md) |
 | How do I report a problem or check a change? | [Maintenance](docs/maintenance.md) |
 
