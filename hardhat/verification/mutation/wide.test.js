@@ -41,7 +41,7 @@ test("only a recognized failure or a complete passing suite scores", () => {
   const run = (failed, passed = ["first"]) => classify({ ...built, passed, failed }, tests)
   assert.equal(run([failure]).result, "assertion")
   assert.equal(run([{ ...failure, result: "revert" }]).result, "revert")
-  assert.equal(run([], [...tests]).result, "survived")
+  assert.equal(run([], Object.freeze([...tests].reverse())).result, "survived")
   assert.throws(() => run([]))
   assert.throws(() => run([{ ...failure, result: "error" }]))
   assert.throws(() => run([{ ...failure, type: "hook" }]))

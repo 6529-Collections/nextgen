@@ -31,7 +31,7 @@ function classify(data, original) {
   assert(fingerprint && runtimeBytes > 0)
   assert(passed.every(title => original.includes(title)))
   if (failed.length === 0) {
-    assert.deepEqual(passed.sort(), [...original].sort())
+    assert.deepEqual([...passed].sort(), [...original].sort())
     return { fingerprint, runtimeBytes, result: "survived" }
   }
   const [failure] = failed

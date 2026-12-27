@@ -113,3 +113,9 @@ digest or survivor list, and any drop in per-file detections. Inspect the
 individual JSON files and rerun affected cases before accepting a change.
 To propose a new baseline, replace `check` with `record` and review the
 resulting JSON diff alongside the tests and this table.
+
+The inventory pins each source line so reviewers can trace edits to their
+original sites. Even a comment that moves a site changes that digest.
+For a source change, rebuild and rerun the full campaign for each affected
+tree before recording new results. Keep the old record for comparison in
+the PR diff.
