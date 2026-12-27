@@ -5,9 +5,9 @@
     "MinterContract.sol": {
       "generated": 396,
       "distinct": 379,
-      "assertion": 250,
+      "assertion": 258,
       "revert": 117,
-      "survived": 12,
+      "survived": 4,
       "oversized": 0
     },
     "NextGenAuctions.sol": {
@@ -41,17 +41,9 @@
     "NextGenAuctions.participateToAuction.comparison.9": "NextGenAuctions.participateToAuction.branch.1"
   },
   "survivors": [
-    "MinterContract.airDropTokens.index.3",
-    "MinterContract.mint.statement.0",
-    "MinterContract.mint.number.1",
-    "MinterContract.mint.number.5",
-    "MinterContract.mint.statement.13",
-    "MinterContract.burnOrSwapExternalToMint.statement.3",
-    "MinterContract.burnOrSwapExternalToMint.number.2",
     "MinterContract.proposePrimaryAddressesAndPercentages.statement.7",
     "MinterContract.proposeSecondaryAddressesAndPercentages.statement.7",
     "MinterContract.getPrice.statement.1",
-    "MinterContract.getPrice.comparison.7",
-    "MinterContract.getPrice.comparison.9"
+    "MinterContract.getPrice.comparison.7"
   ]
 }

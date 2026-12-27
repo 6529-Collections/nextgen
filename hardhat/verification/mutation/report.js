@@ -123,6 +123,7 @@ async function main() {
   const expected = mode !== "record" && JSON.parse(fs.readFileSync(file))
   if (mode === "inventory") {
     checkInventory(edits, expected)
+    require("./review")(tree, edits, expected)
     console.log(tree, edits.length, "source edits match the inventory")
     return
   }

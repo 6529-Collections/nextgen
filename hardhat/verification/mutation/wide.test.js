@@ -83,3 +83,24 @@ test("a new survivor fails even if the detection count stays constant", () => {
   actual.survivors = ["a"]
   assert.throws(() => verify(actual, report()), /survivors/)
 })
+
+test("the review requires the named assertion and preserves the equivalent set", () => {
+  const review = require("./review")
+  const baseline = require("./baseline-root.json")
+  const ids = [...baseline.survivors,
+    "MinterContract.airDropTokens.index.3", "MinterContract.getPrice.comparison.9",
+    "MinterContract.mint.statement.0", "MinterContract.mint.number.1",
+    "MinterContract.mint.number.5", "MinterContract.mint.statement.13",
+    "MinterContract.burnOrSwapExternalToMint.statement.3", "MinterContract.burnOrSwapExternalToMint.number.2"]
+  const edits = ids.map(id => ({ id }))
+  const { check } = review("root", edits, baseline)
+  check(ids[0], { result: "survived" })
+  assert.throws(() => check(ids[0], { result: "assertion" }))
+  const id = "MinterContract.getPrice.comparison.9"
+  check(id, { result: "assertion", title: "Mint integration quotes a zero rate before the excluded supply arrives" })
+  for (const result of ["survived", "assertion", "revert", "invalid"]) {
+    assert.throws(() => check(id, { result, title: "other case" }))
+  }
+  assert.throws(() => review("root", edits.slice(1), baseline))
+  assert.throws(() => review("root", edits, { survivors: [] }))
+})

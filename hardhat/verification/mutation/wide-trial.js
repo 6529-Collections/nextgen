@@ -35,7 +35,7 @@ async function run(edit) {
   const favorites = edit ? priority(edit).map(name => name + ".test.js") : []
   // Preserve the original test order within each group, including the
   // supplemental tests added to distinguish the original survivors.
-  const later = new Set(["metadata", "delegated-exchanges", "mint-timing", "one-wei", "providers", "grants", "readbacks"]
+  const later = new Set(["metadata", "delegated-exchanges", "mint-timing", "one-wei", "providers", "grants", "readbacks", "survivors"]
     .map(name => name + ".test.js"))
   const files = fs.readdirSync(hre.config.paths.tests).filter(name => name.endsWith(".test.js")).sort()
     .sort((a, b) => Number(later.has(a)) - Number(later.has(b)))

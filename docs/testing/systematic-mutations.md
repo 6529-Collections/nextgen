@@ -1,7 +1,7 @@
 # Systematic mutation testing
 
-On December 27, 2026 the ordinary tests detected 1,803 of 1,855 distinct
-mutants (97.2%). A mutant is a build with one deliberate change. The
+On December 27, 2026 the ordinary tests detected 1,820 of 1,855 distinct
+mutants (98.1%). A mutant is a build with one deliberate change. The
 [fast campaign](mutations.md) still runs on every PR. Some edits overlap,
 so keep the two scores separate.
 
@@ -25,18 +25,18 @@ ordered source edits and distinct executable fingerprints.
 | Tree | Module | Generated | Distinct | Assertion | Revert | Survived |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Hardhat | NextGenCore | 261 | 248 | 182 | 65 | 1 |
-| Hardhat | MinterContract | 411 | 393 | 263 | 118 | 12 |
+| Hardhat | MinterContract | 411 | 393 | 271 | 118 | 4 |
 | Hardhat | NextGenAuctions | 50 | 48 | 33 | 15 | 0 |
 | Hardhat | NextGenAdmins | 12 | 12 | 8 | 4 | 0 |
-| Hardhat | DependencyRegistry | 9 | 9 | 6 | 2 | 1 |
+| Hardhat | DependencyRegistry | 9 | 9 | 7 | 2 | 0 |
 | Hardhat | NFTdelegation | 719 | 656 | 381 | 249 | 26 |
 | Hardhat | RandomizerNXT | 11 | 11 | 7 | 4 | 0 |
 | Hardhat | RandomizerRNG | 14 | 14 | 9 | 5 | 0 |
 | Hardhat | RandomizerVRF | 18 | 18 | 13 | 5 | 0 |
 | Hardhat | XRandoms | 17 | 17 | 16 | 1 | 0 |
-| Root | MinterContract | 396 | 379 | 250 | 117 | 12 |
+| Root | MinterContract | 396 | 379 | 258 | 117 | 4 |
 | Root | NextGenAuctions | 52 | 50 | 42 | 8 | 0 |
-| Both | Total | 1970 | 1855 | 1210 | 593 | 52 |
+| Both | Total | 1970 | 1855 | 1227 | 593 | 35 |
 
 The [runner](../../hardhat/verification/mutation/wide.js) first checks the
 unmodified suite against the [rule index](../spec/rules.md). It recompiles
@@ -49,31 +49,71 @@ Each trial runs related suites first and stops at the first failure.
 The table separates failed assertions from unexpected Hardhat transaction
 reverts with an EVM trace. Test order can affect which one appears first.
 Neither a timeout nor a failed hook counts as a detection. A survivor must
-pass all 111 ordinary tests. The initial run used 91 cases per tree.
-We kept earlier detections from unchanged tests, replayed survivors and
-affected trials, and checked the expanded suite on each original build.
+pass all 118 ordinary tests. The initial run used 91 cases per tree.
+The [previous campaign](https://github.com/6529-Collections/nextgen/commit/61992a0d4ba122a4b2dc3c6f9fcc3b445175f90b)
+reached 111 cases. We kept its detections from unchanged tests and replayed
+all 52 survivors after adding seven cases at the end of the run.
 
-## What survived
+## Review of the 52 survivors
 
-These explanations describe the tested inputs. The score retains all 52
-survivors because the tests alone cannot establish equivalence.
+The [review inventory](../../hardhat/verification/mutation/review.js) groups
+each original ID by reason. The [new assertions](../../hardhat/test/survivors.test.js)
+detect 17 changes. Each Minter edit counts once per version. The remaining
+35 are equivalent under the functional assumptions below and stay in the
+denominator. Passing tests alone cannot prove equivalence.
 
-- **Core and dependency registry (2).** Initial issuance already reads zero.
-  The registry uses the dependency name as a mapping key. The public script
-  getters do not read the separate copy of the name in storage.
-- **Minter (12 per version).** Four edits change the public phase value.
-  Core distinguishes phase 1 from all other values. The three local
-  randomizers ignore the airdrop salt, so changing its array index has
-  no effect on the tested batches. Two edits change the initial clock
-  calculation. The first mint still passes at the tested sale starts.
-  Two split proposals write false when approval already reads false.
-  Three pricing edits preserve the tested quotes through the final price
-  floor, equality at the floor or a zero rate.
-- **Delegation (26).** Seventeen edits allow an empty list into a block
-  whose loop runs zero times. Three omit an initial zero or a false
-  assignment in a search that stops at the first match. Six select the
-  first address from a group keyed by the same principal and recipient.
-  Expiry and token scope can differ across that group's entries.
+### Differences the original tests missed
+
+| Group | Edits | Distinguishing observation |
+| --- | ---: | --- |
+| First periodic slot | 4 | Open public access before an empty allowlist window. One second before the clock origin, 59 of 60 seconds have elapsed. Both changes let the first mint through early. |
+| Zero rate | 2 | Set one exclusion before issuance. The original quote returns the base price. The changed guard evaluates zero minus one and reverts. This test covers the quote only. |
+| Airdrop salt | 2 | With two rows the second call must carry 19 instead of 7. With only one salt the original reverts and rolls back the first row. |
+| Public purchases and exchanges | 8 | Core treats every phase other than 1 as public. The [local recorder](../../hardhat/test/fixtures/MintRecorder.sol) checks the actual call argument of 2. The edits send 0 or 3. |
+| Dependency name | 1 | The script getters agree. The [storage layout](../interfaces.md) places the key in the first word of the mapping entry. Reading that word on a local chain distinguishes the key from zero. |
+
+The phase and name checks protect integration and storage behavior. Neither
+implies a different owner or rendered script with the bundled contracts.
+
+### Why 35 changes are equivalent
+
+We compare reachable states of the checked sources, including return values,
+reverts, events, calls and persistent data. We assume sufficient gas, distinct
+mapping keys for distinct records and the documented contract interfaces.
+This analysis excludes gas costs, instruction traces and code identity.
+
+- **Initial supply (1).** Core writes zero only when total supply is zero.
+  Successful issuance requires circulation at most total supply. Burns use a
+  separate counter and finalization copies circulation into total supply.
+  Thus circulation already equals zero when the assignment runs.
+- **Approval (4).** Each proposal requires a false approval flag. Between
+  the guard and the final write, no call or assignment changes that flag.
+  A proposal after approval fails at the same guard in either build.
+- **Price floor (4).** In the exhausted linear branch the decrement is zero.
+  Omitting the floor assignment leaves the unsigned price at zero and the
+  final clamp returns the floor. Changing the strict comparison affects only
+  equality, where both return values equal the floor.
+- **Empty loops (17).** Changing a positive check to a nonnegative check
+  adds only the zero case. The inner loops visit no entries. For revocation
+  the two passes count and copy the same matches before any removal, so a
+  zero copy count also means a zero-length removal list.
+- **Initial values (3).** The count starts at zero. Both searches start
+  false and exit on the first match, so no later miss can reset a true flag.
+- **Paired addresses (6).** Direct and managed registrations use the same
+  principal and recipient in the key and the stored record. Removing entries
+  preserves that pairing. Reading the first address in a nonempty group
+  therefore returns the same address. The edits leave row-specific expiry,
+  token scope and timestamps alone.
+
+To repeat this review alone, run the commands below after `npm run build`
+in `hardhat/`. Use fresh directories. Each run checks the unmodified suite
+first. Each detection must fail the named assertion. Each equivalent edit
+must still pass the whole suite.
+
+```sh
+npm run mutate:wide -- hardhat ../../review-hardhat review
+npm run mutate:wide -- root ../../review-root review
+```
 
 The campaign covers the local sources. It excludes the historical Minter,
 third-party libraries, gas differences and live provider behavior.

@@ -51,9 +51,11 @@ async function main() {
   assert(["hardhat", "root"].includes(tree))
   const workers = Number(process.env.MUTATION_WORKERS || 2)
   assert(Number.isInteger(workers) && workers >= 1 && workers <= 40)
-  assert(Number.isInteger(+size) && Number.isInteger(+shard) && +shard >= 0 && +shard < +size)
   const all = await cases(tree)
-  const queue = all.filter((_, i) => i % +size === +shard)
+  const review = shard === "review" && require("./review")(tree, all, require("./baseline-" + tree + ".json"))
+  if (review) assert.equal(process.argv.length, 5, "Run the review without sharding")
+  else assert(Number.isInteger(+size) && Number.isInteger(+shard) && +shard >= 0 && +shard < +size)
+  const queue = review ? review.selected : all.filter((_, i) => i % +size === +shard)
   assert(queue.length > 0)
   fs.mkdirSync(output, { recursive: true })
   const save = (id, record) => fs.writeFileSync(path.join(output, id + ".json"), JSON.stringify(record) + "\n", { flag: "wx" })
@@ -64,11 +66,12 @@ async function main() {
   console.log(tree, queue.length, "edits,", baseline.passed.length, "baseline checks")
   let invalid = 0
   async function worker() {
-    while (queue.length) {
+    while (queue.length && !(review && invalid)) {
       const edit = queue.shift()
       let outcome
       try {
         outcome = classify(await trial(tree, edit), baseline.passed)
+        if (review) review.check(edit.id, outcome)
       } catch (e) {
         invalid++
         console.error(edit.id, e.message.slice(0, 1200))
