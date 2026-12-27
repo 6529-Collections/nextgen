@@ -19,6 +19,7 @@ of the rule it covers.
 | ADM-02 | A batch gives a caller only the selected functions. Revoking the batch removes those permissions. | Both | `Authority and collection state limits a batch of function grants to the named selectors and revokes them` |
 | ADM-03 | Modules follow their new registry after a change. The old grant alone no longer suffices. | Both | `Configuration readback rotates the admin registry across modules and verifies the new grants` |
 | ADM-04 | Only the configured Minter can use the Core mint entry points. | Both | `Authority and collection state reserves Core minting for the minter even when the caller is an admin` |
+| ADM-05 | A new registry owner can manage grants without a global grant. Existing grants stay independent. | Both | `Collection boundaries preserves independent grants when registry ownership changes` |
 | COL-01 | Create the collection before setting its data. Set data before costs and costs before phases. | Both | `Authority and collection state requires creation, data and costs in order` |
 | COL-02 | Edits can change the artist before signing. After signing, the artist stays fixed. A collection admin can still adjust limits and prices until the grant ends. | Both | `Configuration readback models artist, price and limits across grant, signature, revocation and freeze` |
 | COL-03 | The initial token range survives later data edits. The recorded artist signs once. | Both | `Authority and collection state keeps the signed artist and original cap on later data edits` |
@@ -26,6 +27,8 @@ of the rule it covers.
 | COL-05 | Changes to the description, script and base URI remain independently readable. | Both | `Configuration readback round trips collection description, script edits and the base URI independently` |
 | COL-06 | The collection reports the configured prices, phase bounds, auction terms and separate split approvals. | Both | `Configuration readback reads back prices, phase order, auction terms and both split approvals` |
 | COL-07 | Five collections on one Core keep their sale balances, quotes, artwork and auction results separate. | Both | `Five collections on one Core keeps balances, prices, artwork and auction settlement independent` |
+| COL-08 | A zero cap reserves an empty range. A later data edit can assign its first token without changing another collection. | Both | `Collection boundaries keeps adjacent collection records separate and reserves an empty range at zero` |
+| COL-09 | The latest delay sets the finalization threshold. The final cap includes burned indices. | Both | `Collection boundaries applies the latest delay and includes burned indices in final supply` |
 
 ## Tokens and metadata
 
@@ -36,10 +39,21 @@ of the rule it covers.
 | NFT-03 | An internal exchange burns the original and preserves its owner and data on the replacement. | Both | `Ownership and exchanges burns internally into a new collection with the same owner and data` |
 | NFT-04 | An external exchange takes custody of the approved token and issues to its former owner. | Both | `Ownership and exchanges swaps an approved ERC721 into custody and mints to its original owner` |
 | NFT-05 | Internal exchanges include both public endpoints. External exchanges switch to public data at the allowlist end. | Both | `Ownership and exchanges accepts internal exchanges at both public endpoints`<br>`Ownership and exchanges changes external exchanges from allowlist to public at the exact boundary` |
+| NFT-06 | Both endpoints belong to the burn range. Owned tokens outside it remain untouched. | Both | `Collection boundaries burns both range endpoints and rejects owned tokens from adjacent collections` |
+| NFT-07 | An approved operator can exchange a token. The original owner receives the replacement and its public mint count. | Both | `Collection boundaries credits a replacement to the original owner when an approved operator exchanges it` |
+| EXC-01 | Airdrops fill consecutive indices through the last slot. Each recipient's count includes every batch sent to that address. | Both | `Exchange boundaries assigns each airdrop batch to its recipient through the last index` |
+| EXC-02 | Burns include both endpoints of the source range and public sale window. The replacement inherits the data and its collection receives the price after refunds. | Both | `Exchange boundaries burns both source endpoints and credits only the replacement price` |
+| EXC-03 | External swaps include both endpoints of the configured range and public sale window. A price or supply rejection leaves the original token with its owner. | Both | `Exchange boundaries enforces the configured swap range and restores custody on rejected orders` |
+| EXC-04 | Before and after the public sale, both exchanges leave the source token and approval intact. | Both | `Exchange boundaries leaves source tokens untouched outside the replacement sale window` |
 | ART-01 | The renderer assembles dependencies, token data and scripts in order. | Both | `Rendering and randomness assembles dependency chunks, metadata and the embedded HTML in order` |
 | ART-02 | The local ARRNG provider records configuration and request funding. | Both | `Configuration readback configures provider parameters and funds an ARRNG request locally` |
 | ART-03 | Each pending token receives its own callback result even when responses arrive in reverse order. | Both | `Rendering and randomness VRF resolves two pending tokens in reverse order exactly once`<br>`Rendering and randomness ARRNG resolves two pending tokens in reverse order exactly once` |
 | ART-04 | The word pool spans indexes 0 through 99. | Both | `Rendering and randomness returns the first and last pool words` |
+| ART-05 | The renderer follows dependency edits, removals and registry changes for a minted token. | Both | `Rendering boundaries renders current dependency chunks after replacement, removal and registry changes` |
+| ART-06 | Editing one script chunk or clearing the full script preserves the base URI. | Both | `Rendering boundaries edits one script chunk and clears the full script without changing the base URI` |
+| ART-07 | Metadata pairs images and attributes by token and embeds the current script and token data. | Both | `Rendering boundaries pairs images and attributes by token and rebuilds the complete metadata after an edit` |
+| ART-08 | NXT records the new pool and delivers the next result to the replacement Core. | Both | `Rendering boundaries uses the replacement NXT pool and Core for the next mint` |
+| ART-09 | Each request maps to its own token and collection. An empty base URI stays empty through delivery. | Both | `Rendering boundaries VRF keeps two collection requests separate through delivery`<br>`Rendering boundaries ARRNG keeps two collection requests separate through delivery` |
 
 ## Delegation registry
 
@@ -51,6 +65,10 @@ of the rule it covers.
 | DEL-04 | A designated manager can grant and revoke within the collection. A global manager loses that authority on revocation. | Both | `Delegation registry allows a designated manager to grant and revoke a collection delegation`<br>`Delegation registry uses a global manager until the manager grant is revoked` |
 | DEL-05 | Dated reads exclude grants at their expiry. Revoking the pair removes repeated grants from both indexes. | Both | `Delegation registry replays expiry and revocation for multiple token grants in both indexes`<br>`Delegation registry tracks the most recent parties before and after removing a repeated grant` |
 | DEL-06 | Consolidation requires two directions. Either direction can use the all-collections address. | Both | `Delegation registry recognizes reciprocal links across all collection scopes and clears each pair`<br>`Delegation registry requires reciprocal consolidation and accepts an all-collections counterpart` |
+| DEL-07 | A five-entry batch shares a registration time. The latest read uses the last tied entry. Dated reads keep active delegates first and pad the remaining slots with zero addresses. | Both | `Registry boundaries indexes and revokes five grants with tied dates and mixed token scopes` |
+| DEL-08 | When two principals register in one block, the last indexed principal wins the tie. The expiry filter runs independently. | Both | `Registry boundaries picks the last indexed principal on a tie and filters by expiry separately` |
+| DEL-09 | Revoking a managed pair clears all its token grants for that use case and preserves unrelated entries in both indexes. | Both | `Registry boundaries removes repeated managed grants while preserving neighboring index entries` |
+| DEL-10 | Replacement emits revocation, registration and update events in order. Only an explicit counter update raises the use case ceiling. | Both | `Registry boundaries reports replacement in order and changes the use case ceiling only on request` |
 
 ## Minting and pricing
 
@@ -65,6 +83,10 @@ of the rule it covers.
 | MNT-07 | Accepted delegates share the principal’s allowance. A revoked grant no longer qualifies. | Both | `Allowlist and delegation shares the principal allowance across global and collection grants`<br>`Allowlist and delegation applies collection delegation to the principal and respects revocation` |
 | PRC-01 | A zero periodic rate keeps the unit price flat. Unused periods carry forward. | Both | `Pricing keeps a zero-rate periodic price flat across a paid mint`<br>`Pricing limits periodic orders and carries unused periods forward` |
 | PRC-02 | Linear discounts count whole periods and stop at the floor. Interpolated quotes follow the elapsed interval. | Both | `Pricing quotes linear steps, the floor and the post-sale fallback`<br>`Pricing quotes interpolated steps, the floor and the post-sale fallback`<br>`Generated price quotes matches linear discounts and the floor for large wei amounts, seed 2917` |
+| PRC-03 | A batch uses the discounted price at mint time. The last discount stops at the floor even when the remaining difference is less than one full step. | Both | `Price boundaries charges the discounted batch price and clamps the last partial discount` |
+| PRC-04 | The interpolated discount rounds down per second. The quote can reach the floor before the next period begins. | Both | `Price boundaries rounds each interpolation step before reaching the floor midperiod` |
+| PRC-05 | Excluded airdrops leave both the periodic clock and the price unchanged. Resetting the clock preserves the exclusions. | Both | `Price boundaries excludes airdrops from both the periodic clock and the rounded price` |
+| PRC-06 | Allowlist rules take priority when phases overlap. A public order must fit in the remaining supply. | Both | `Price boundaries applies allowlist priority during overlap and refuses a batch past the final index` |
 | LED-01 | Issued supply, owners, balances, payer counts and proceeds follow the ordered calls, including rejected underpayments. | Both | `Ledger invariants matches the independent model for seed 6529`<br>`Ledger invariants matches the independent model for seed 6530`<br>`Ledger invariants matches the independent model for seed 6531` |
 
 ## Auctions and settlement
@@ -78,8 +100,13 @@ of the rule it covers.
 | AUC-05 | A paused auction rejects bids. An active auction applies its configured minimum. | Both | `Auction honors a pause and a newly configured opening price` |
 | AUC-06 | Without a bid, the seller keeps the token. | Both | `Auction leaves an unbid token with the seller` |
 | AUC-07 | Bids at the extension boundary and the deadline qualify for the variant’s deadline update. | Both | `Auction accepts bids at the extension boundary and the deadline` |
+| AUC-08 | Each displaced bidder gets one refund. A rejected payout preserves escrow and allows a later claim. | Both | `Settlement boundaries refunds each leader once and retries a rejected auction payout` |
+| AUC-09 | The auction contract can replace its Minter while keeping the same Core. | Both | `Settlement boundaries reads back the replacement Minter without changing the Core` |
 | PAY-01 | Settlement requires proposals and approval. It clears the credited amount once. | Both | `Primary proceeds requires two proposals, approves the artist split and pays all five recipients once` |
 | PAY-02 | Each payee receives its own rounded share. The Minter retains the rounding remainder. | Both | `Payout rounding settles five shares from 1000 wei`<br>`Payout rounding settles five shares from 199 wei`<br>`Payout rounding settles five shares from 12345 wei`<br>`Payout rounding settles five shares from 5001 wei` |
+| PAY-03 | Clearing one approval requires a new proposal for that split only. | Both | `Settlement boundaries requires a fresh proposal only for the split that was cleared` |
+| PAY-04 | A rejected team payment restores the credited proceeds and all balances. Retrying a valid split leaves the rounding remainder. | Both | `Settlement boundaries restores proceeds on a failed team payment and retains the rounded remainder on retry` |
+| PAY-05 | The Minter and auction contract send residual funds to the registry owner and record the caller. | Both | `Settlement boundaries sends residual balances to the registry owner and records the caller` |
 
 ## Historical Minter 1.10
 

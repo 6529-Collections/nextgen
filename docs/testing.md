@@ -64,6 +64,12 @@ compares the names and files in both directions.
 | [Generated price quotes](../hardhat/test/model.test.js) | Large integer wei quotes, partial periods and the linear floor |
 | [Ledger invariants](../hardhat/test/model.test.js) | Ownership, supply, mint counters and net revenue after generated transactions |
 | [Payout rounding](../hardhat/test/payout.test.js) | Five payee balances, retained wei and cleared collection proceeds |
+| [Collection boundaries](../hardhat/test/collection-boundaries.test.js) | Ownership changes, empty ranges, final caps and burn limits |
+| [Exchange boundaries](../hardhat/test/exchange-boundaries.test.js) | Airdrop counts, custody, refunds and the last available token |
+| [Price boundaries](../hardhat/test/price-boundaries.test.js) | Partial discounts, exclusions and overlapping phases |
+| [Registry boundaries](../hardhat/test/registry-boundaries.test.js) | Tied timestamps, active entries, repeated grants and replacement events |
+| [Rendering boundaries](../hardhat/test/render-boundaries.test.js) | Script edits, dependency changes and provider requests across collections |
+| [Settlement boundaries](../hardhat/test/settlement-boundaries.test.js) | Refunds, split approvals, retries and withdrawals |
 
 ## Model runs
 
@@ -127,7 +133,7 @@ Linux. No model service runs in CI.
 See the [December 27 validation record](testing/2026-12-27.md) for the tested
 revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
-The ordinary run has 63 passing cases per tree and three separate historical
+The ordinary run has 91 passing cases per tree and three separate historical
 cases. The coverage reports below include the ordinary cases only. Each
 entry gives line coverage followed by branch coverage.
 

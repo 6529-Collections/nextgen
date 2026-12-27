@@ -21,7 +21,7 @@ function checkLinks(file, text) {
 }
 
 function checkSuites(map, files) {
-  const documented = [...map.matchAll(/^\| \[([^\]]+)\]\(\.\.\/hardhat\/test\/([\w.]+)\) \|/gm)]
+  const documented = [...map.matchAll(/^\| \[([^\]]+)\]\(\.\.\/hardhat\/test\/([\w.-]+)\) \|/gm)]
     .map(([, title, file]) => file + " / " + title)
   const suites = []
   for (const [name, text] of Object.entries(files)) {
