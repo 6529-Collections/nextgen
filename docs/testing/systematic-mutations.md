@@ -50,7 +50,7 @@ The table separates failed assertions from unexpected Hardhat transaction
 reverts with an EVM trace. Test order can affect which one appears first.
 Neither a timeout nor a failed hook counts as a detection. A survivor must
 pass all 118 ordinary tests. The initial run used 91 cases per tree.
-The [previous campaign](https://github.com/6529-Collections/nextgen/commit/61992a0d4ba122a4b2dc3c6f9fcc3b445175f90b)
+The [previous campaign](https://github.com/6529-Collections/6529-nextgen/commit/61992a0d4ba122a4b2dc3c6f9fcc3b445175f90b)
 reached 111 cases. We kept its detections from unchanged tests and replayed
 all 52 survivors after adding seven cases at the end of the run.
 

@@ -67,7 +67,7 @@ The delegation registry uses Solidity 0.8.18 with 200 optimizer runs. All other
 rebuilds use Solidity 0.8.19 with 100 runs. The [record](mainnet.json) preserves
 compiler builds, constructor arguments, deployment transactions and code hashes.
 
-The [historical Minter file](https://github.com/6529-Collections/nextgen/blob/d3f894fb69ade3effc215db3fed901a5bf2c8a74/smart-contracts/MinterContract.sol)
+The [historical Minter file](https://github.com/6529-Collections/6529-nextgen/blob/d3f894fb69ade3effc215db3fed901a5bf2c8a74/smart-contracts/MinterContract.sol)
 matches the verified 1.10 source after normalizing line endings and outer whitespace.
 It takes an **end time** at least 600 seconds ahead. It has separate Core and
 admin setters and lacks `updateAuctionEndTime`. Neither checked-in auction
