@@ -1,0 +1,37 @@
+{
+  "hardhat": {
+    "floors": {
+      "NextGenCore.sol": { "cases": 17, "minimum": 17 },
+      "NextGenAdmins.sol": { "cases": 4, "minimum": 4 },
+      "XRandoms.sol": { "cases": 2, "minimum": 2 },
+      "DependencyRegistry.sol": { "cases": 3, "minimum": 3 },
+      "NFTdelegation.sol": { "cases": 6, "minimum": 6 },
+      "MinterContract.sol": { "cases": 24, "minimum": 23 },
+      "NextGenAuctions.sol": { "cases": 11, "minimum": 10 },
+      "RandomizerNXT.sol": { "cases": 2, "minimum": 2 },
+      "RandomizerRNG.sol": { "cases": 3, "minimum": 3 },
+      "RandomizerVRF.sol": { "cases": 3, "minimum": 3 }
+    },
+    "survivors": {
+      "clock-getPrice-0": "block.timestamp >= collectionPhases[_collectionId].allowlistStartTime",
+      "clock-participateToAuction-1": "endTime - block.timestamp <= auctionData[colId].extensionTime"
+    }
+  },
+  "root": {
+    "floors": {
+      "NextGenCore.sol": { "cases": 17, "minimum": 17 },
+      "NextGenAdmins.sol": { "cases": 4, "minimum": 4 },
+      "XRandoms.sol": { "cases": 2, "minimum": 2 },
+      "DependencyRegistry.sol": { "cases": 3, "minimum": 3 },
+      "NFTdelegation.sol": { "cases": 6, "minimum": 6 },
+      "MinterContract.sol": { "cases": 23, "minimum": 22 },
+      "NextGenAuctions.sol": { "cases": 11, "minimum": 11 },
+      "RandomizerNXT.sol": { "cases": 2, "minimum": 2 },
+      "RandomizerRNG.sol": { "cases": 3, "minimum": 3 },
+      "RandomizerVRF.sol": { "cases": 3, "minimum": 3 }
+    },
+    "survivors": {
+      "clock-getPrice-0": "block.timestamp >= collectionPhases[_collectionId].allowlistStartTime"
+    }
+  }
+}

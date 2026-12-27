@@ -50,9 +50,9 @@ describe("Public sale", function () {
     await time.setNextBlockTimestamp(start - 1)
     await expect(mint(s)).to.be.revertedWith("No minting")
     await time.setNextBlockTimestamp(start)
-    await mint(s)
+    await expect(mint(s)).not.to.be.reverted
     await time.setNextBlockTimestamp(s.end)
-    await mint(s)
+    await expect(mint(s)).not.to.be.reverted
     await time.setNextBlockTimestamp(s.end + 1)
     await expect(mint(s)).to.be.revertedWith("No minting")
     expect(await s.core.viewCirSupply(1)).to.equal(2)
@@ -87,12 +87,12 @@ describe("Allowlist and delegation", function () {
   it("preserves proven data, charges the allowance, then changes phase at the exact end", async function () {
     const s = await loadFixture(allowlist)
     await time.setNextBlockTimestamp(s.opens)
-    await mint(s, { ...s.args, count: 2 })
+    await expect(mint(s, { ...s.args, count: 2 })).not.to.be.reverted
     expect(await s.core.tokenData(first)).to.equal(s.args.data)
     await time.setNextBlockTimestamp(s.closes - 1)
     await expect(mint(s, s.args)).to.be.revertedWith("AL limit")
     await time.setNextBlockTimestamp(s.closes)
-    await mint(s)
+    await expect(mint(s)).not.to.be.reverted
     expect(await s.core.tokenData(first + 2n)).to.equal('"public"')
     expect(await s.core.retrieveTokensMintedALPerAddress(1, s.buyer)).to.equal(2)
   })

@@ -74,6 +74,35 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes --no-deps -r verification/symbolic/requirements.lock
       - run: python verification/symbolic/run.py
 
+  mutations:
+    name: Mutations (${{ matrix.tree }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [hardhat, root]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run mutate:controls
+      - run: npm run build
+      - run: npm run mutate -- ${{ matrix.tree }}
+        env:
+          MUTATION_WORKERS: 3
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mutation-${{ matrix.tree }}
+          path: hardhat/mutation-${{ matrix.tree }}.json
+          if-no-files-found: error
+          retention-days: 30
+
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 15

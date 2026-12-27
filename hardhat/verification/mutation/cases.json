@@ -1,0 +1,474 @@
+[
+  {
+    "id": "core-min-index",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "requires creation, data and costs in order",
+    "from": "return(collectionAdditionalData[_collectionID].reservedMinTokensIndex);",
+    "to": "return(collectionAdditionalData[_collectionID].reservedMinTokensIndex + 1);"
+  },
+  {
+    "id": "core-max-index",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "requires creation, data and costs in order",
+    "from": "return(collectionAdditionalData[_collectionID].reservedMaxTokensIndex);",
+    "to": "return(collectionAdditionalData[_collectionID].reservedMaxTokensIndex + 1);"
+  },
+  {
+    "id": "core-cap-after-finalization",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "freezes edits after close",
+    "from": "collectionTotalSupply, collectionAdditionalData[_collectionID].setFinalSupplyTimeAfterMint",
+    "to": "collectionTotalSupply + 1, collectionAdditionalData[_collectionID].setFinalSupplyTimeAfterMint"
+  },
+  {
+    "id": "core-name-index",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "assembles dependency chunks",
+    "from": "tok.toString()",
+    "to": "(tok + 1).toString()"
+  },
+  {
+    "id": "core-replace-attribute",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "round trips collection description",
+    "from": "tokenImageAndAttributes[_tokenId[x]][1] = _attributes[x];",
+    "to": "tokenImageAndAttributes[_tokenId[x]][1] = _images[x];"
+  },
+  {
+    "id": "core-meta-description",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "round trips collection description",
+    "from": "collectionDescription = _newCollectionDescription;",
+    "to": "collectionDescription = _newCollectionName;"
+  },
+  {
+    "id": "core-meta-base",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "round trips collection description",
+    "from": "collectionBaseURI = _newCollectionBaseURI;",
+    "to": "collectionBaseURI = _newCollectionWebsite;"
+  },
+  {
+    "id": "core-token-data",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "assembles dependency chunks",
+    "from": "tokenData[_tokenId] = newData;",
+    "to": "tokenData[_tokenId] = \"\";"
+  },
+  {
+    "id": "core-mint-count",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "binds account, allowance, data and sibling",
+    "from": "return(collectionAdditionalData[_collectionID].collectionCirculationSupply);",
+    "to": "return(collectionAdditionalData[_collectionID].collectionCirculationSupply + 1);"
+  },
+  {
+    "id": "core-mint-limit",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "separates owner, global admin",
+    "from": "return(collectionAdditionalData[_collectionID].maxCollectionPurchases);",
+    "to": "return(collectionAdditionalData[_collectionID].maxCollectionPurchases + 1);"
+  },
+  {
+    "id": "core-live-count",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "clears approval on transfer",
+    "from": "collectionCirculationSupply - burnAmount[_collectionID]",
+    "to": "collectionCirculationSupply + burnAmount[_collectionID]"
+  },
+  {
+    "id": "admin-global-readback",
+    "file": "NextGenAdmins.sol",
+    "tree": null,
+    "grep": "records the deployer",
+    "from": "return adminPermissions[_address];",
+    "to": "return false;"
+  },
+  {
+    "id": "admin-collection-readback",
+    "file": "NextGenAdmins.sol",
+    "tree": null,
+    "grep": "separates owner, global admin",
+    "from": "return collectionAdmin[_address][_collectionID];",
+    "to": "return false;"
+  },
+  {
+    "id": "admin-function-readback",
+    "file": "NextGenAdmins.sol",
+    "tree": null,
+    "grep": "limits a batch of function grants",
+    "from": "return functionAdmin[_address][_selector];",
+    "to": "return false;"
+  },
+  {
+    "id": "admin-collection-id-error",
+    "file": "NextGenAdmins.sol",
+    "tree": null,
+    "grep": "models artist, price and limits",
+    "from": "\"Collection Id must be larger than 0\"",
+    "to": "\"Collection Id must be larger than 1\""
+  },
+  {
+    "id": "pool-first-word",
+    "file": "XRandoms.sol",
+    "tree": null,
+    "grep": "returns the first and last pool words",
+    "from": "\"Acai\"",
+    "to": "\"Ackee\""
+  },
+  {
+    "id": "pool-last-word",
+    "file": "XRandoms.sol",
+    "tree": null,
+    "grep": "returns the first and last pool words",
+    "from": "\"Watermelon\"",
+    "to": "\"Velvet Apple\""
+  },
+  {
+    "id": "dependency-replacement",
+    "file": "DependencyRegistry.sol",
+    "tree": null,
+    "grep": "assembles dependency chunks",
+    "from": "libraryScript[index] = _libraryScript;",
+    "to": "libraryScript[0] = _libraryScript;"
+  },
+  {
+    "id": "delegation-latest-delegate",
+    "file": "NFTdelegation.sol",
+    "tree": null,
+    "grep": "tracks the most recent parties",
+    "from": "recentDelegationAddress = allDelegationAddresses[i];",
+    "to": "recentDelegationAddress = allDelegationAddresses[0];"
+  },
+  {
+    "id": "delegation-latest-principal",
+    "file": "NFTdelegation.sol",
+    "tree": null,
+    "grep": "tracks the most recent parties",
+    "from": "recentDelegatorAddress = allDelegatorsAddresses[i];",
+    "to": "recentDelegatorAddress = allDelegatorsAddresses[0];"
+  },
+  {
+    "id": "delegation-expiry-delegate",
+    "file": "NFTdelegation.sol",
+    "tree": null,
+    "grep": "replays expiry and revocation",
+    "from": "if (allExpirations[y] > _date) {\n                    allActive[count3] = allDelegationAddresses[y];",
+    "to": "if (allExpirations[y] >= _date) {\n                    allActive[count3] = allDelegationAddresses[y];"
+  },
+  {
+    "id": "delegation-expiry-principal",
+    "file": "NFTdelegation.sol",
+    "tree": null,
+    "grep": "replays expiry and revocation",
+    "from": "if (allExpirations[y] > _date) {\n                    allActive[count3] = allDelegatorsAddresses[y];",
+    "to": "if (allExpirations[y] >= _date) {\n                    allActive[count3] = allDelegatorsAddresses[y];"
+  },
+  {
+    "id": "delegation-tokens-delegate",
+    "file": "NFTdelegation.sol",
+    "tree": null,
+    "grep": "indexes both parties, token scope",
+    "from": "return (allDelegationAddresses, allExpirations, allTokens, tokensIDs);",
+    "to": "return (allDelegationAddresses, tokensIDs, allTokens, allExpirations);"
+  },
+  {
+    "id": "delegation-tokens-principal",
+    "file": "NFTdelegation.sol",
+    "tree": null,
+    "grep": "indexes both parties, token scope",
+    "from": "return (allDelegatorsAddresses, allExpirations, allTokens, tokensIDs);",
+    "to": "return (allDelegatorsAddresses, tokensIDs, allTokens, allExpirations);"
+  },
+  {
+    "id": "dependency-chunk-count",
+    "file": "DependencyRegistry.sol",
+    "tree": null,
+    "grep": "assembles dependency chunks",
+    "from": "return (dependencyInfo[dependencyNameAndVersion].libraryScript.length);",
+    "to": "return (dependencyInfo[dependencyNameAndVersion].libraryScript.length - 1);"
+  },
+  {
+    "id": "dependency-chunk-index",
+    "file": "DependencyRegistry.sol",
+    "tree": null,
+    "grep": "assembles dependency chunks",
+    "from": "return (dependencyInfo[dependencyNameAndVersion].libraryScript[index]);",
+    "to": "return (dependencyInfo[dependencyNameAndVersion].libraryScript[0]);"
+  },
+  {
+    "id": "core-name-collection",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "assembles dependency chunks",
+    "from": "collectionInfo[viewColIDforTokenID(tokenId)].collectionName",
+    "to": "collectionInfo[tokenId].collectionName"
+  },
+  {
+    "id": "core-image-return",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "round trips collection description",
+    "from": "tokenImageAndAttributes[_tokenId][0]",
+    "to": "tokenImageAndAttributes[_tokenId][1]"
+  },
+  {
+    "id": "core-script-library",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "round trips collection description",
+    "from": "return (collectionInfo[_collectionID].collectionLibrary,",
+    "to": "return (collectionInfo[_collectionID + 1].collectionLibrary,"
+  },
+  {
+    "id": "core-burn-index",
+    "file": "NextGenCore.sol",
+    "tree": null,
+    "grep": "burns internally into a new collection",
+    "from": "collectionCirculationSupply - burnAmount[_collectionID]",
+    "to": "collectionCirculationSupply - burnAmount[_collectionID + 1]"
+  },
+  {
+    "id": "gift-data",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Public sale charges the sender",
+    "from": "mintingAddress = msg.sender;\n            tokData = '\"public\"';",
+    "to": "mintingAddress = msg.sender;\n            tokData = _tokenData;"
+  },
+  {
+    "id": "hardhat-auction-deadline",
+    "file": "MinterContract.sol",
+    "tree": "hardhat",
+    "grep": "Auction Hardhat requires at least 600",
+    "from": "mintToAuctionData[mintIndex] = _auctionEndTime;",
+    "to": "mintToAuctionData[mintIndex] = _auctionEndTime + 1;"
+  },
+  {
+    "id": "minter-phase-cost-getter",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "return (collectionPhases[_collectionID].collectionMintCost,",
+    "to": "return (collectionPhases[_collectionID].collectionEndMintCost,"
+  },
+  {
+    "id": "minter-price-div-to-mul",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Pricing quotes interpolated",
+    "from": "collectionMintCost / (tDiff + 1)",
+    "to": "collectionMintCost * (tDiff + 1)"
+  },
+  {
+    "id": "minter-price-minus-to-plus",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Pricing quotes linear",
+    "from": "collectionMintCost - (tDiff",
+    "to": "collectionMintCost + (tDiff"
+  },
+  {
+    "id": "minter-primary-add1",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "return (collectionArtistPrimaryAddresses[_collectionID].primaryAdd1,",
+    "to": "return (collectionArtistPrimaryAddresses[_collectionID].primaryAdd2,"
+  },
+  {
+    "id": "minter-primary-artist-percentage",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "return (collectionRoyaltiesPrimarySplits[_collectionID].artistPercentage,",
+    "to": "return (collectionRoyaltiesPrimarySplits[_collectionID].teamPercentage,"
+  },
+  {
+    "id": "minter-return-minus-to-plus",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Pricing quotes interpolated",
+    "from": "return price - decreaserate;",
+    "to": "return price + decreaserate;"
+  },
+  {
+    "id": "minter-secondary-add1",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "return (collectionArtistSecondaryAddresses[_collectionID].secondaryAdd1,",
+    "to": "return (collectionArtistSecondaryAddresses[_collectionID].secondaryAdd2,"
+  },
+  {
+    "id": "minter-secondary-artist-percentage",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "return (collectionRoyaltiesSecondarySplits[_collectionID].artistPercentage,",
+    "to": "return (collectionRoyaltiesSecondarySplits[_collectionID].teamPercentage,"
+  },
+  {
+    "id": "periodic-exclusion",
+    "file": "MinterContract.sol",
+    "tree": null,
+    "grep": "Pricing limits periodic orders",
+    "from": "gencore.viewCirSupply(_collectionId) - excludeTokensCounter[_collectionId]",
+    "to": "gencore.viewCirSupply(_collectionId)"
+  },
+  {
+    "id": "root-auction-duration",
+    "file": "MinterContract.sol",
+    "tree": "root",
+    "grep": "Auction root stores the start",
+    "from": "mintToAuctionEndDate[mintIndex] = _auctionStartTime + 600;",
+    "to": "mintToAuctionEndDate[mintIndex] = _auctionStartTime + 601;"
+  },
+  {
+    "id": "auction-claim-amount",
+    "file": "NextGenAuctions.sol",
+    "tree": null,
+    "grep": "Auction refunds the displaced",
+    "from": "emit ClaimAuction(_tokenid, highestBid);",
+    "to": "emit ClaimAuction(_tokenid, highestBid + 1);"
+  },
+  {
+    "id": "auction-ext-plus-one",
+    "file": "NextGenAuctions.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "extensionTime = _extensionTime",
+    "to": "extensionTime = _extensionTime + 1"
+  },
+  {
+    "id": "auction-extension-plus-to-minus",
+    "file": "NextGenAuctions.sol",
+    "tree": "hardhat",
+    "grep": "Auction refunds the displaced",
+    "from": "block.timestamp + auctionData[colId].extensionTime",
+    "to": "block.timestamp - auctionData[colId].extensionTime"
+  },
+  {
+    "id": "auction-getter-incr-to-ext",
+    "file": "NextGenAuctions.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "auctionData[_col].minBidPrice, auctionData[_col].incrPercent",
+    "to": "auctionData[_col].minBidPrice, auctionData[_col].extensionTime"
+  },
+  {
+    "id": "auction-high-bid",
+    "file": "NextGenAuctions.sol",
+    "tree": null,
+    "grep": "Auction tracks the leader",
+    "from": "auctionHighestBid[_tokenid] = msg.value;",
+    "to": "auctionHighestBid[_tokenid] = msg.value + 1;"
+  },
+  {
+    "id": "auction-incr-plus-one",
+    "file": "NextGenAuctions.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "incrPercent = _incrPercent",
+    "to": "incrPercent = _incrPercent + 1"
+  },
+  {
+    "id": "auction-minbid-plus-one",
+    "file": "NextGenAuctions.sol",
+    "tree": null,
+    "grep": "Configuration readback reads back prices",
+    "from": "minBidPrice = _minBidPrice",
+    "to": "minBidPrice = _minBidPrice + 1"
+  },
+  {
+    "id": "hardhat-late-extension",
+    "file": "NextGenAuctions.sol",
+    "tree": "hardhat",
+    "grep": "Auction refunds the displaced",
+    "from": "_tokenid, block.timestamp + auctionData[colId].extensionTime);",
+    "to": "_tokenid, endTime + auctionData[colId].extensionTime);"
+  },
+  {
+    "id": "root-late-extension",
+    "file": "NextGenAuctions.sol",
+    "tree": "root",
+    "grep": "Auction refunds the displaced",
+    "from": "_tokenid, endTime + auctionData[colId].extensionTime);",
+    "to": "_tokenid, block.timestamp + auctionData[colId].extensionTime);"
+  },
+  {
+    "id": "nxt-core-readback",
+    "file": "RandomizerNXT.sol",
+    "tree": null,
+    "grep": "Configuration readback rotates the admin registry",
+    "from": "gencoreContract = INextGenCore(_gencore);\n    }\n\n    // function",
+    "to": "gencoreContract = INextGenCore(address(this));\n    }\n\n    // function"
+  },
+  {
+    "id": "nxt-pool-readback",
+    "file": "RandomizerNXT.sol",
+    "tree": null,
+    "grep": "Configuration readback rotates the admin registry",
+    "from": "randoms = IXRandoms(_randoms);\n    }",
+    "to": "randoms = IXRandoms(address(this));\n    }"
+  },
+  {
+    "id": "rng-eth-plus-one",
+    "file": "RandomizerRNG.sol",
+    "tree": null,
+    "grep": "Configuration readback configures provider parameters",
+    "from": "ethRequired = _ethRequired",
+    "to": "ethRequired = _ethRequired + 1"
+  },
+  {
+    "id": "rng-request-token-plus-one",
+    "file": "RandomizerRNG.sol",
+    "tree": null,
+    "grep": "Rendering and randomness ARRNG resolves two pending",
+    "from": "requestToToken[requestId] = tokenid",
+    "to": "requestToToken[requestId] = tokenid + 1"
+  },
+  {
+    "id": "rng-token-request-plus-one",
+    "file": "RandomizerRNG.sol",
+    "tree": null,
+    "grep": "Rendering and randomness ARRNG resolves two pending",
+    "from": "tokenToRequest[tokenid] = requestId",
+    "to": "tokenToRequest[tokenid] = requestId + 1"
+  },
+  {
+    "id": "vrf-callback-eq-to-pluseq",
+    "file": "RandomizerVRF.sol",
+    "tree": null,
+    "grep": "Configuration readback configures provider parameters",
+    "from": "callbackGasLimit = _callbackGasLimit",
+    "to": "callbackGasLimit += _callbackGasLimit"
+  },
+  {
+    "id": "vrf-request-token-plus-one",
+    "file": "RandomizerVRF.sol",
+    "tree": null,
+    "grep": "Rendering and randomness VRF resolves two pending",
+    "from": "requestToToken[requestId] = tokenid",
+    "to": "requestToToken[requestId] = tokenid + 1"
+  },
+  {
+    "id": "vrf-token-request-plus-one",
+    "file": "RandomizerVRF.sol",
+    "tree": null,
+    "grep": "Rendering and randomness VRF resolves two pending",
+    "from": "tokenToRequest[tokenid] = requestId",
+    "to": "tokenToRequest[tokenid] = requestId + 1"
+  }
+]
