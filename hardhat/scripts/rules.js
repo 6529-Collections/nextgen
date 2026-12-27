@@ -38,18 +38,20 @@ function compare(rules, target, passed, deep) {
   assert.deepEqual([...passed].sort(), titles.sort(), "Update the rule index in docs/spec/rules.md for " + target)
 }
 
-// Only full validation enforces the index. Targeted grep, coverage and
-// mutation runs keep their ordinary reporter and can select a subset.
+// Only full validation enforces the index. Collect results separately
+// from the reporter, which the optional gas plugin can replace.
 async function runRules({ historical }, hre) {
   const rules = parseRules(fs.readFileSync(path.resolve(__dirname, "../../docs/spec/rules.md"), "utf8"))
   const root = hre.config.paths.sources === path.resolve(__dirname, "../../smart-contracts")
   const target = historical ? "Historical" : root ? "Root" : "Hardhat"
   const passed = []
-  hre.config.mocha.reporter = class extends require("mocha").reporters.Spec {
-    constructor(runner, options) {
-      super(runner, options)
-      runner.on("pass", test => passed.push(test.fullTitle()))
-    }
+  const hooks = hre.config.mocha.rootHooks || {}
+  hre.config.mocha.rootHooks = {
+    ...hooks,
+    afterEach: [].concat(hooks.afterEach || [], function recordResult() {
+      const test = this.currentTest
+      if (test.state === "passed") passed.push(test.fullTitle())
+    }),
   }
   const testFiles = historical ? ["historical/minter.test.js"] : []
   const failures = await hre.run("test", { testFiles })
