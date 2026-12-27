@@ -1,0 +1,86 @@
+{
+  "vectors": [
+    {
+      "amount": 1000,
+      "shares": [
+        10,
+        20,
+        30,
+        25,
+        15
+      ],
+      "payouts": [
+        100,
+        200,
+        300,
+        250,
+        150
+      ]
+    },
+    {
+      "amount": 199,
+      "shares": [
+        1,
+        1,
+        1,
+        1,
+        96
+      ],
+      "payouts": [
+        1,
+        1,
+        1,
+        1,
+        191
+      ]
+    },
+    {
+      "amount": 12345,
+      "shares": [
+        5,
+        15,
+        25,
+        30,
+        25
+      ],
+      "payouts": [
+        617,
+        1851,
+        3086,
+        3703,
+        3086
+      ]
+    },
+    {
+      "amount": 5001,
+      "shares": [
+        10,
+        20,
+        30,
+        25,
+        15
+      ],
+      "payouts": [
+        500,
+        1000,
+        1500,
+        1250,
+        750
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "from": "artistRoyalties1 = royalties * collectionArtistPrimaryAddresses[colId].add1Percentage / 100;",
+      "to": "artistRoyalties1 = royalties * collectionArtistPrimaryAddresses[colId].add1Percentage / 101;"
+    },
+    {
+      "from": "artistRoyalties2 = royalties * collectionArtistPrimaryAddresses[colId].add2Percentage / 100;",
+      "to": "artistRoyalties2 = royalties * collectionArtistPrimaryAddresses[colId].add3Percentage / 100;"
+    },
+    {
+      "from": "teamRoyalties2 = royalties * _teamperc2 / 100;",
+      "to": "teamRoyalties2 = royalties * _teamperc1 / 100;"
+    }
+  ]
+}

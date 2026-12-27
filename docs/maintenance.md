@@ -22,7 +22,9 @@ wallet data and nonpublic RPC addresses out of reports.
 3. Give each top-level suite a literal double-quoted `describe` title and add it
    to the [test map](testing.md#test-map). Keep provider doubles under
    [test fixtures](../hardhat/test/fixtures). Use disposable local accounts only.
-4. From `hardhat/`, run `npm run check`, `npm run example` and `npm run coverage`.
+4. From `hardhat/`, run `npm run check`, `npm run example`, `npm run coverage`
+   and `npm run coverage:root`. For payout changes, run the
+   [arithmetic and mutation checks](testing.md#arithmetic-and-mutation-checks).
    Inspect failures before changing expectations. Explain intentional changes to
    behavior and measured coverage in the PR. Include both trees' results.
 

@@ -106,6 +106,23 @@ describe("Allowlist and delegation", function () {
     expect(await s.core.viewCirSupply(1)).to.equal(0)
   })
 
+  it("shares the principal allowance across global and collection grants", async function () {
+    const s = await loadFixture(allowlist)
+    await time.increaseTo(s.opens)
+    const all = "0x8888888888888888888888888888888888888888"
+    const order = { ...s.args, from: s.recipient, delegator: s.buyer }
+    const d = s.delegation.connect(s.buyer)
+    for (const [scope, code] of [[all, 1], [all, 2], [s.core, 1]]) {
+      await d.registerDelegationAddress(scope, s.recipient, s.end, code, true, 0)
+      if (scope === all) await mint(s, order)
+      else await expect(mint(s, order)).to.be.revertedWith("AL limit")
+      await d.revokeDelegationAddress(scope, s.recipient, code)
+    }
+    expect(await s.core.retrieveTokensMintedALPerAddress(1, s.buyer)).to.equal(2)
+    expect(await s.core.balanceOf(s.recipient)).to.equal(2)
+    expect(await s.minter.collectionTotalAmount(1)).to.equal(2n * price)
+  })
+
   it("applies collection delegation to the principal and respects revocation", async function () {
     const s = await loadFixture(allowlist)
     await time.increaseTo(s.opens)
@@ -123,6 +140,14 @@ describe("Allowlist and delegation", function () {
 })
 
 describe("Pricing", function () {
+  it("keeps a zero-rate periodic price flat across a paid mint", async function () {
+    const s = await loadFixture(sale)
+    await s.minter.setCollectionCosts(1, 1234, 100, 0, 60, 3, s.core)
+    expect(await s.minter.getPrice(1)).to.equal(1234)
+    await mint(s, { value: 1234n })
+    expect(await s.minter.getPrice(1)).to.equal(1234)
+  })
+
   for (const [model, rate, points] of [
     ["linear", 300, [[0, 1000], [59, 1000], [60, 700], [179, 400], [180, 100], [240, 100]]],
     ["interpolated", 0, [[0, 1000], [30, 760], [60, 500], [90, 440], [120, 333], [600, 100]]],

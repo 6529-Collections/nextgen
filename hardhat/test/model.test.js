@@ -104,6 +104,13 @@ describe("Ledger invariants", function () {
       const pick = generator(seed)
       for (let n = 0; n < (deep ? 64 : 12); n++) {
         try {
+          // At most one issuance per step, with at most 64 steps against
+          // limits of 128. Payment stays the first failing check on every seed.
+          if (n % 5 === 0) {
+            await expect(mint(s, { from: accounts[n % accounts.length], value: price - 1n }))
+              .to.be.revertedWith("Wrong ETH")
+            await checkState(s, model, accounts)
+          }
           await step(s, model, accounts, pick)
           await checkState(s, model, accounts)
         } catch (error) {

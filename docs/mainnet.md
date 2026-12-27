@@ -74,6 +74,32 @@ admin setters and lacks `updateAuctionEndTime`. Neither checked-in auction
 combination models that interface exactly. This record establishes no separate
 auction deployment or auction use by Pebbles.
 
+## Local historical tests
+
+Run `npm run test:historical` from `hardhat/`. The [suite](../hardhat/historical/minter.test.js)
+uses the [verified source](https://sourcify.dev/server/v2/contract/1/0x6113Fd2c91514e84e6149C6edE47F2e09545253a?fields=stdJsonInput)
+of Minter 1.10. The [fixture](../hardhat/historical/minter-1.10.json) stores
+its lines including trailing spaces. The suite restores CRLF line endings
+for the Minter and six imports, then checks the compiled and locally
+deployed runtime hashes against the record. It tests gifts, refunds, supply,
+auction deadlines and changes to the Core and admin registry.
+
+The local test uses new accounts, a local Core, the checkout's delegation
+registry and a fictional sale. It does not reproduce the original storage,
+auction system or Pebbles mint transactions.
+
+## Ownership at sellout
+
+With an archive RPC, run `npm run verify:owners` in `hardhat/`. The
+[replay](../hardhat/scripts/mainnet/owners.js) follows all 1,105 Core
+Transfer events from creation through block 19,185,336 on February 8, 2024.
+That block has hash
+`0x9ec5a74c5da269c23002c30773e93a2393a566de59baf75c6b30a765f0e51415`.
+The replay checks the mint digest, follows each change of owner and compares
+all 1,000 results with `ownerOf` calls through Multicall3 at that block.
+It also checks the digest of the ordered token and owner pairs. A wallet
+can own several tokens. The replay ends at sellout and excludes later transfers.
+
 ## Reproduce the record
 
 From `hardhat/` after [installation](../README.md#try-a-mint), run
@@ -83,7 +109,7 @@ cannot independently establish the historical reads.
 
 For the independent check, set `MAINNET_RPC_URL` in the process environment to
 an Ethereum archive RPC and run `npm run verify:mainnet`. An optional
-`MAINNET_LOG_RPC_URL` can serve historical logs in ranges of 2,000 blocks.
+`MAINNET_LOG_RPC_URL` can serve historical logs in ranges of 100 blocks.
 No account or signing key is used. The command needs internet access and
 [Sourcify compiler inputs](https://sourcify.dev/server/v2/contract/1/0x45882f9bc325E14FBb298a1Df930C43a874B83ae?fields=stdJsonInput).
 

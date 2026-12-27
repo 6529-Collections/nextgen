@@ -1,9 +1,49 @@
 const { expect } = require("chai")
 const { ethers } = require("hardhat")
-const { loadFixture } = require("@nomicfoundation/hardhat-network-helpers")
+const { loadFixture, time } = require("@nomicfoundation/hardhat-network-helpers")
 const { sale, dependency, first, mint } = require("./fixtures/collection")
 
 describe("Configuration readback", function () {
+  it("models artist, price and limits across grant, signature, revocation and freeze", async function () {
+    const s = await loadFixture(sale)
+    const { admin, core, minter, buyer, artist, recipient, end } = s
+    const update = (limit, next) => core.connect(buyer).setCollectionData(1, next, limit, 99, 15)
+    const price = cost => minter.connect(buyer).setCollectionCosts(1, cost, 100, 0, 60, 1, core)
+    let signed = false
+    let holder = artist
+    let cost = 1000
+    let limit = 4
+    const verify = async () => {
+      expect(await core.retrieveArtistAddress(1)).to.equal(holder.address)
+      expect(await core.artistSigned(1)).to.equal(signed)
+      expect(await core.viewMaxAllowance(1)).to.equal(limit)
+      expect(await minter.getPrice(1)).to.equal(cost)
+      expect(await core.viewTokensIndexMax(1)).to.equal(first + 7n)
+    }
+    await expect(admin.registerCollectionAdmin(0, buyer, true)).to.be.revertedWith("Collection Id must be larger than 0")
+    await admin.registerCollectionAdmin(1, buyer, true)
+    for (const [next, value] of [[recipient, 1301], [artist, 1199], [buyer, 1051]]) {
+      await update(++limit, next)
+      if (!signed) holder = next
+      await price(value)
+      cost = value
+      await verify()
+      if (!signed) {
+        await core.connect(holder).artistSignature(1, "Edition")
+        signed = true
+      }
+    }
+    await admin.registerCollectionAdmin(1, buyer, false)
+    await expect(update(1, artist)).to.be.revertedWith("Not allowed")
+    await expect(price(999)).to.be.revertedWith("Not allowed")
+    await verify()
+    await time.increaseTo(end)
+    await core.freezeCollection(1)
+    await expect(core.setCollectionData(1, artist, 1, 99, 0)).to.be.revertedWith("err/freezed")
+    expect(await core.viewMaxAllowance(1)).to.equal(limit)
+    expect(await core.collectionFreezeStatus(1)).to.equal(true)
+  })
+
   it("round trips collection description, script edits and the base URI independently", async function () {
     const s = await loadFixture(sale)
     const { core } = s

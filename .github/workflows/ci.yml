@@ -33,6 +33,15 @@ jobs:
         env:
           NEXTGEN_DEEP: ${{ github.event_name == 'workflow_dispatch' }}
       - run: npm run example
+      - name: Check payout mutations
+        if: runner.os == 'Linux'
+        run: npm run test:mutations
+      - name: Verify arithmetic models
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/proofs"
+          "$RUNNER_TEMP/proofs/bin/pip" install --only-binary=:all: --require-hashes -r verification/requirements.txt
+          "$RUNNER_TEMP/proofs/bin/python" verification/prove.py
 
   coverage:
     runs-on: ubuntu-latest
@@ -46,3 +55,4 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run coverage
+      - run: npm run coverage:root

@@ -8,13 +8,17 @@
     "test": "npm run test:hardhat && npm run test:root",
     "test:hardhat": "hardhat test",
     "test:root": "hardhat --config hardhat.root.config.js test",
+    "test:historical": "hardhat test historical/minter.test.js",
+    "test:mutations": "hardhat test verification/mutations.js",
     "coverage": "hardhat coverage && node scripts/coverage.js",
+    "coverage:root": "hardhat --config hardhat.root.config.js coverage && node scripts/coverage.js --root",
     "example": "hardhat run scripts/example.js --network hardhat",
     "snapshots": "npm run build && node scripts/snapshots.js --write",
     "docs": "node --test scripts/docs.test.js scripts/mainnet/record.test.js && node scripts/docs.js",
     "record": "node scripts/mainnet/record.js",
     "verify:mainnet": "npm run build && node scripts/mainnet/record.js --verify",
-    "check": "npm run docs && npm test && node scripts/snapshots.js && npm run record"
+    "verify:owners": "node scripts/mainnet/owners.js",
+    "check": "npm run docs && npm test && npm run test:historical && node scripts/snapshots.js && npm run record"
   },
   "author": "",
   "license": "ISC",

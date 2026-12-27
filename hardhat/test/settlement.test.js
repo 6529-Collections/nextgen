@@ -69,6 +69,51 @@ describe("Auction", function () {
     await expect(s.auction.claimAuction(first)).to.be.revertedWith("err")
   })
 
+  it("tracks the leader, escrow and rounded minimum through repeated bids", async function () {
+    const s = await loadFixture(listed)
+    const { auction, buyer, artist, recipient, core, owner } = s
+    const bidders = [buyer, artist]
+    let high = 0n
+    let leader = ethers.ZeroAddress
+    const check = async () => {
+      expect(await auction.auctionHighestBid(first)).to.equal(high)
+      expect(await auction.auctionHighestBidder(first)).to.equal(leader)
+      expect(await ethers.provider.getBalance(auction.target)).to.equal(high)
+      expect(await core.ownerOf(first)).to.equal(owner.address)
+      expect(await s.minter.getAuctionEndTime(first)).to.equal(s.closes)
+    }
+    await time.setNextBlockTimestamp(s.opens)
+    for (const [i, extra] of [19n, 0n, 1n, 27n, 0n, 5n].entries()) {
+      const bidder = bidders[i % 2]
+      const threshold = high ? high * 105n / 100n : 1000n
+      await expect(bid(s, bidder, threshold - 1n))
+        .to.be.revertedWith(i ? "% more than highest bid" : "Equal or Higher than starting bid")
+      await check()
+      const offer = threshold + extra
+      await expect(bid(s, bidder, offer)).to.changeEtherBalances(
+        [bidder, bidders[1 - i % 2], auction], [-offer, high, offer - high])
+      high = offer
+      leader = bidder.address
+      await check()
+    }
+    await time.increaseTo(s.closes)
+    await expect(auction.claimAuction(first)).to.changeEtherBalances([auction, recipient], [-high, high])
+    expect(await core.ownerOf(first)).to.equal(leader)
+    expect(await ethers.provider.getBalance(auction.target)).to.equal(0)
+  })
+
+  it("honors a pause and a newly configured opening price", async function () {
+    const s = await loadFixture(listed)
+    const configure = active => s.auction.setCollectionAuctionData(1, 1234, 7, 5, s.recipient, active)
+    await configure(false)
+    await time.setNextBlockTimestamp(s.opens)
+    await expect(bid(s, s.artist, 1234)).to.be.revertedWith("Set auction data")
+    await configure(true)
+    await expect(bid(s, s.artist, 1233)).to.be.revertedWith("Equal or Higher than starting bid")
+    await bid(s, s.artist, 1234)
+    expect(await s.auction.auctionHighestBid(first)).to.equal(1234)
+  })
+
   it("leaves an unbid token with the seller", async function () {
     const s = await loadFixture(listed)
     await time.increaseTo(s.closes)

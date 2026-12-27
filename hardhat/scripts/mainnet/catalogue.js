@@ -14,8 +14,8 @@ async function events(number) {
   const logs = []
   for (const [start, end] of windows) {
     assert(end <= number)
-    for (let from = start; from <= end; from += 2000) {
-      const to = Math.min(from + 1999, end)
+    for (let from = start; from <= end; from += 100) {
+      const to = Math.min(from + 99, end)
       const batch = await rpc("eth_getLogs", {
         address: addresses.core, fromBlock: toQuantity(from), toBlock: toQuantity(to),
         topics: [[created, transfer]],
