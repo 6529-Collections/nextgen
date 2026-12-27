@@ -22,7 +22,7 @@ async function historicalSale() {
 describe("Minter 1.10", function () {
   this.timeout(90000)
 
-  it("enforces the public opening and closing blocks", async function () {
+  it("enforces the public opening and closing timestamps", async function () {
     const s = await loadFixture(historicalSale)
     const start = (await time.latest()) + 20
     await s.minter.setCollectionPhases(1, start, start, start, start + 10, ethers.ZeroHash)
