@@ -1,0 +1,99 @@
+# NextGen behavior and test index
+
+Use this index to find a rule and the exact Mocha cases that exercise it.
+[The test map](../testing.md#test-map) links each suite to its implementation.
+Rules describe both checkout variants unless a row names a narrower target.
+The historical rows use [Minter 1.10 with local dependencies](../mainnet.md#local-historical-tests).
+
+From `hardhat/`, run `npm run check`. The [checker](../../hardhat/scripts/rules.js)
+compares each target's passing cases with this index in both directions.
+The extended run adds ledger seeds 6532 through 6544 to LED-01.
+A match confirms that a case ran. Review the assertions to see how much
+of the rule it covers.
+
+## Authority and configuration
+
+| Rule | Expected behavior | Target | Passing cases |
+| --- | --- | --- | --- |
+| ADM-01 | The owner controls global grants. Collection grants stop at the collection boundary and end on revocation. | Both | `Authority and collection state separates owner, global admin and revocable collection grants` |
+| ADM-02 | A batch gives a caller only the selected functions. Revoking the batch removes those permissions. | Both | `Authority and collection state limits a batch of function grants to the named selectors and revokes them` |
+| ADM-03 | Modules follow their new registry after a change. The old grant alone no longer suffices. | Both | `Configuration readback rotates the admin registry across modules and verifies the new grants` |
+| ADM-04 | Only the configured Minter can use the Core mint entry points. | Both | `Authority and collection state reserves Core minting for the minter even when the caller is an admin` |
+| COL-01 | Create the collection before setting its data. Set data before costs and costs before phases. | Both | `Authority and collection state requires creation, data and costs in order` |
+| COL-02 | Edits can change the artist before signing. After signing, the artist stays fixed. A collection admin can still adjust limits and prices until the grant ends. | Both | `Configuration readback models artist, price and limits across grant, signature, revocation and freeze` |
+| COL-03 | The initial token range survives later data edits. The recorded artist signs once. | Both | `Authority and collection state keeps the signed artist and original cap on later data edits` |
+| COL-04 | Freeze requires a closed sale. Final supply can take the issued count only after the configured delay. | Both | `Authority and collection state freezes edits after close and finalizes only beyond the delay` |
+| COL-05 | Changes to the description, script and base URI remain independently readable. | Both | `Configuration readback round trips collection description, script edits and the base URI independently` |
+| COL-06 | The collection reports the configured prices, phase bounds, auction terms and separate split approvals. | Both | `Configuration readback reads back prices, phase order, auction terms and both split approvals` |
+| COL-07 | Five collections on one Core keep their sale balances, quotes, artwork and auction results separate. | Both | `Five collections on one Core keeps balances, prices, artwork and auction settlement independent` |
+
+## Tokens and metadata
+
+| Rule | Expected behavior | Target | Passing cases |
+| --- | --- | --- | --- |
+| NFT-01 | The supported ERC interfaces and royalty quote agree with the configured basis points. | Both | `Ownership and exchanges reports ERC standards and computes the default royalty in basis points` |
+| NFT-02 | Transfer clears approval. Burning reduces live supply and leaves the issued index consumed. | Both | `Ownership and exchanges clears approval on transfer and never reuses a burned index` |
+| NFT-03 | An internal exchange burns the original and preserves its owner and data on the replacement. | Both | `Ownership and exchanges burns internally into a new collection with the same owner and data` |
+| NFT-04 | An external exchange takes custody of the approved token and issues to its former owner. | Both | `Ownership and exchanges swaps an approved ERC721 into custody and mints to its original owner` |
+| ART-01 | The renderer assembles dependencies, token data and scripts in order. | Both | `Rendering and randomness assembles dependency chunks, metadata and the embedded HTML in order` |
+| ART-02 | The local ARRNG provider records configuration and request funding. | Both | `Configuration readback configures provider parameters and funds an ARRNG request locally` |
+| ART-03 | Each pending token receives its own callback result even when responses arrive in reverse order. | Both | `Rendering and randomness VRF resolves two pending tokens in reverse order exactly once`<br>`Rendering and randomness ARRNG resolves two pending tokens in reverse order exactly once` |
+
+## Delegation registry
+
+| Rule | Expected behavior | Target | Passing cases |
+| --- | --- | --- | --- |
+| DEL-01 | The two indexes agree on the parties, token scope and expiry. | Both | `Delegation registry indexes both parties, token scope and active dates` |
+| DEL-02 | Replacement removes the earlier delegate. Batch revocation updates both directions. | Both | `Delegation registry replaces a delegate and revokes both sides of a batch` |
+| DEL-03 | Recipient locks block new grants at the selected scope. | Both | `Delegation registry honors a recipient's global, collection and use-case locks`<br>`Delegation registry applies use-case limits, collection locks and batch size limits` |
+| DEL-04 | A designated manager can grant and revoke within the collection. A global manager loses that authority on revocation. | Both | `Delegation registry allows a designated manager to grant and revoke a collection delegation`<br>`Delegation registry uses a global manager until the manager grant is revoked` |
+| DEL-05 | Dated reads exclude grants at their expiry. Revoking the pair removes repeated grants from both indexes. | Both | `Delegation registry replays expiry and revocation for multiple token grants in both indexes`<br>`Delegation registry tracks the most recent parties before and after removing a repeated grant` |
+| DEL-06 | Consolidation requires two directions. Either direction can use the all-collections address. | Both | `Delegation registry recognizes reciprocal links across all collection scopes and clears each pair`<br>`Delegation registry requires reciprocal consolidation and accepts an all-collections counterpart` |
+
+## Minting and pricing
+
+| Rule | Expected behavior | Target | Passing cases |
+| --- | --- | --- | --- |
+| MNT-01 | A gift charges the sender and returns excess wei. The recipient owns the token. | Both | `Public sale charges the sender for a gift and refunds every excess wei` |
+| MNT-02 | A zero count, an oversized order or an underpayment leaves supply and proceeds unchanged. | Both | `Public sale rejects zero quantity without changing supply or proceeds`<br>`Public sale rejects oversized order without changing supply or proceeds`<br>`Public sale rejects one wei short without changing supply or proceeds` |
+| MNT-03 | Public orders accumulate against the sender limit. Issuance stops at the cap. | Both | `Public sale accumulates orders per sender and stops at the last available token` |
+| MNT-04 | Both public endpoints accept orders. The allowlist excludes its end. | Both | `Public sale opens and closes on inclusive public timestamps`<br>`Allowlist and delegation preserves proven data, charges the allowance, then changes phase at the exact end` |
+| MNT-05 | If the last airdrop exceeds supply the whole batch rolls back. | Both | `Public sale rolls back a multi-recipient airdrop when the final batch exceeds supply` |
+| MNT-06 | An allowlist proof binds account, quantity and data to the root. | Both | `Allowlist and delegation binds account, allowance, data and sibling to the root` |
+| MNT-07 | Accepted delegates share the principal’s allowance. A revoked grant no longer qualifies. | Both | `Allowlist and delegation shares the principal allowance across global and collection grants`<br>`Allowlist and delegation applies collection delegation to the principal and respects revocation` |
+| PRC-01 | A zero periodic rate keeps the unit price flat. Unused periods carry forward. | Both | `Pricing keeps a zero-rate periodic price flat across a paid mint`<br>`Pricing limits periodic orders and carries unused periods forward` |
+| PRC-02 | Linear discounts count whole periods and stop at the floor. Interpolated quotes follow the elapsed interval. | Both | `Pricing quotes linear steps, the floor and the post-sale fallback`<br>`Pricing quotes interpolated steps, the floor and the post-sale fallback`<br>`Generated price quotes matches linear discounts and the floor for large wei amounts, seed 2917` |
+| LED-01 | Issued supply, owners, balances, payer counts and proceeds follow the ordered calls, including rejected underpayments. | Both | `Ledger invariants matches the independent model for seed 6529`<br>`Ledger invariants matches the independent model for seed 6530`<br>`Ledger invariants matches the independent model for seed 6531` |
+
+## Auctions and settlement
+
+| Rule | Expected behavior | Target | Passing cases |
+| --- | --- | --- | --- |
+| AUC-01 | Hardhat takes an absolute deadline at least 600 seconds ahead. Bidding can start immediately. | Hardhat | `Auction Hardhat requires at least 600 seconds and accepts bids immediately` |
+| AUC-02 | Root stores a start time and rejects bids before it. | Root | `Auction root stores the start and opens bidding exactly then` |
+| AUC-03 | The next bid must cover the rounded increment. A successful bid replaces and refunds the leader. | Both | `Auction tracks the leader, escrow and rounded minimum through repeated bids` |
+| AUC-04 | A late bid extends the deadline. Only one claim can settle after the deadline. | Both | `Auction refunds the displaced bidder, extends the deadline and settles once` |
+| AUC-05 | A paused auction rejects bids. An active auction applies its configured minimum. | Both | `Auction honors a pause and a newly configured opening price` |
+| AUC-06 | Without a bid, the seller keeps the token. | Both | `Auction leaves an unbid token with the seller` |
+| PAY-01 | Settlement requires proposals and approval. It clears the credited amount once. | Both | `Primary proceeds requires two proposals, approves the artist split and pays all five recipients once` |
+| PAY-02 | Each payee receives its own rounded share. The Minter retains the rounding remainder. | Both | `Payout rounding settles five shares from 1000 wei`<br>`Payout rounding settles five shares from 199 wei`<br>`Payout rounding settles five shares from 12345 wei`<br>`Payout rounding settles five shares from 5001 wei` |
+
+## Historical Minter 1.10
+
+| Rule | Expected behavior | Target | Passing cases |
+| --- | --- | --- | --- |
+| HIS-01 | Public gifts charge the sender, return the excess and respect the cap. | Historical | `Minter 1.10 charges for gifts, refunds excess and stops at the cap` |
+| HIS-02 | The auction mint takes an end time at least 600 seconds ahead. The ABI omits the extension method. | Historical | `Minter 1.10 takes an absolute deadline at least 600 seconds ahead without an extension method` |
+| HIS-03 | Separate setters change the Core and the admin registry. | Historical | `Minter 1.10 rotates the Core and admin registry through separate setters` |
+
+## Open questions
+
+These behaviors remain outside the automated rules above.
+
+| Gap | What remains unverified | Current evidence |
+| --- | --- | --- |
+| GAP-01 | Original Pebbles storage and all external dependencies during each mint | [Historical runtime and ownership checks](../mainnet.md#ownership-at-sellout) |
+| GAP-02 | Provider uptime, fees and callback gas under real network conditions | [Local provider doubles](../testing.md#evidence-and-limits) |
+| GAP-03 | How a third-party ERC-721 implementation handles exchange custody | [Local exchange tests](../../hardhat/test/core.test.js) |
+| GAP-04 | Every possible payout recipient and external call outcome | [Five-payee arithmetic and selected mutations](../testing.md#arithmetic-and-mutation-checks) |
+| GAP-05 | Publication dates and continued availability of the off-chain artwork | [Pinned metadata flags](../mainnet.md) |

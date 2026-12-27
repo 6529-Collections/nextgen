@@ -28,7 +28,9 @@ npm run test:mutations
 | `npm test` | Runs the Hardhat tree followed by the root tree. Stops on failure. |
 | `npm run test:root -- test/settlement.test.js` | Runs the auction and payout cases on the root tree. |
 | `npm run test:hardhat -- --grep "seed 6529"` | Replays one model sequence. Set the same depth as the original run. |
-| `npm run docs` | Tests the documentation checker, checks local Markdown links and referenced npm scripts, compares the test map to suite names and checks the set of differing source files. |
+| `npm run docs` | Checks links, scripts, published catalogue facts, rule format, suite names and the set of differing source files. |
+| `npm run rules` | Runs both local suites and the historical Minter. Checks passing case names against the [rule index](spec/rules.md). |
+| `npm run permissions` | Checks [administrative methods](permissions.md) against both builds. Run after `npm run build`. |
 | `npm run check` | Checks docs, runs both suites and the historical Minter, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
 | `npm run test:historical` | Rebuilds and tests [Minter 1.10](../hardhat/historical/minter.test.js) on a local chain. |
 | `npm run test:mutations` | Checks payout examples against the original and six temporary builds. |
@@ -116,6 +118,9 @@ the check. The result covers these six edits only. CI runs both checks on
 Linux. No model service runs in CI.
 
 ## Evidence and limits
+
+See the [December 27 validation record](testing/2026-12-27.md) for the tested
+revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
 The ordinary run has 58 passing cases per tree and three separate historical
 cases. The coverage reports below include the ordinary cases only. Each

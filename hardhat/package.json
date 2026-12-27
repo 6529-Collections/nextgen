@@ -18,7 +18,9 @@
     "record": "node scripts/mainnet/record.js",
     "verify:mainnet": "npm run build && node scripts/mainnet/record.js --verify",
     "verify:owners": "node scripts/mainnet/owners.js",
-    "check": "npm run docs && npm test && npm run test:historical && node scripts/snapshots.js && npm run record"
+    "rules": "hardhat rules && hardhat --config hardhat.root.config.js rules && hardhat rules --historical",
+    "permissions": "node scripts/permissions.js",
+    "check": "npm run docs && npm run rules && node scripts/snapshots.js && npm run permissions && npm run record"
   },
   "author": "",
   "license": "ISC",

@@ -54,6 +54,9 @@ if (require.main === module) {
       assert(Object.hasOwn(require("../package.json").scripts, script), "Unknown script " + script)
     }
   }
+  require("./facts").facts(read(path.join(root, "README.md")), read(path.join(docs, "mainnet.md")),
+    require("../../docs/mainnet.json"))
+  require("./rules").parseRules(read(path.join(docs, "spec/rules.md")))
   checkSuites(read(path.join(docs, "testing.md")), sources(path.join(root, "hardhat/test"), ".test.js"))
   const delta = differences(sources(path.join(root, "smart-contracts"), ".sol"),
     sources(path.join(root, "hardhat/smart-contracts"), ".sol"))
