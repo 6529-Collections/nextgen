@@ -4,15 +4,15 @@ const report = require(root ? "../../coverage.json" : "../coverage.json")
 // Minimum line and branch percentages, respectively. Keep the complete
 // Istanbul report visible, including inherited and third-party code.
 const floors = {
-  NextGenCore: [97, 83],
-  MinterContract: [97, 81],
+  NextGenCore: [97, 84],
+  MinterContract: [100, 85],
   NextGenAuctions: [100, 80],
   NextGenAdmins: [100, 85],
   DependencyRegistry: [100, 66],
-  NFTdelegation: [97, 86],
+  NFTdelegation: [100, 96],
   RandomizerNXT: [100, 64],
-  RandomizerRNG: [100, 60],
-  RandomizerVRF: [100, 61],
+  RandomizerRNG: [100, 65],
+  RandomizerVRF: [100, 66],
   XRandoms: [100, null], // No branches in this source.
 }
 

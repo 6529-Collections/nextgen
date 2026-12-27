@@ -27,12 +27,12 @@ async function build(file, name) {
   return info
 }
 
-async function boundaries() {
+async function boundaries(generate = require("./clock")) {
   const edits = []
   for (const [unit, contract] of Object.entries(contracts)) {
     const file = "smart-contracts/" + unit + ".sol"
     const info = await build(file, contract)
-    edits.push(...require("./clock")(unit + ".sol", info.output.sources[file].ast, info.input.sources[file].content))
+    edits.push(...generate(unit + ".sol", info.output.sources[file].ast, info.input.sources[file].content))
   }
   return edits
 }
@@ -45,7 +45,7 @@ async function instrument(edit) {
   const source = input.sources[file]
   if (edit.offset !== undefined) {
     const bytes = Buffer.from(source.content)
-    const end = edit.offset + edit.from.length
+    const end = edit.offset + Buffer.byteLength(edit.from)
     assert.equal(bytes.subarray(edit.offset, end).toString(), edit.from)
     source.content = bytes.subarray(0, edit.offset).toString() + edit.to + bytes.subarray(end).toString()
   } else {
@@ -55,11 +55,21 @@ async function instrument(edit) {
   }
   input.settings.outputSelection = { [file]: { [name]: ["evm.bytecode.object", "evm.deployedBytecode.object"] } }
   const result = JSON.parse(require("solc-0.8.19").compile(JSON.stringify(input)))
-  assert.deepEqual((result.errors || []).filter(e => e.severity === "error"), [])
+  const errors = (result.errors || []).filter(e => e.severity === "error")
+  if (errors.length && errors.every(e => e.errorCode === "3383")) {
+    const error = new Error("Compiler rejected a fixed array index")
+    error.code = "3383"
+    throw error
+  }
+  assert.deepEqual(errors, [])
   const evm = result.contracts[file][name].evm
   const bytecode = "0x" + evm.bytecode.object
   const body = executable(evm.deployedBytecode.object)
-  assert.notEqual(body, executable(info.output.contracts[file][name].evm.deployedBytecode.object))
+  if (body === executable(info.output.contracts[file][name].evm.deployedBytecode.object)) {
+    const error = new Error("Unchanged executable")
+    error.code = "UNCHANGED"
+    throw error
+  }
   const fingerprint = createHash("sha256").update(body).digest("hex")
   const read = hre.artifacts.readArtifact.bind(hre.artifacts)
   hre.artifacts.readArtifact = async key => {
@@ -107,8 +117,12 @@ async function trial(edit) {
   console.log(JSON.stringify({ ...build, passed, failed }))
 }
 
-const edit = process.argv[2] === "original" ? null : JSON.parse(process.argv[2])
-trial(edit).catch(error => {
-  console.error(error)
-  process.exitCode = 1
-})
+if (require.main === module) {
+  const edit = process.argv[2] === "original" ? null : JSON.parse(process.argv[2])
+  trial(edit).catch(error => {
+    console.error(error)
+    process.exitCode = 1
+  })
+}
+
+module.exports = { boundaries, instrument }

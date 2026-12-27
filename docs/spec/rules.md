@@ -45,6 +45,8 @@ of the rule it covers.
 | EXC-02 | Burns include both endpoints of the source range and public sale window. The replacement inherits the data and its collection receives the price after refunds. | Both | `Exchange boundaries burns both source endpoints and credits only the replacement price` |
 | EXC-03 | External swaps include both endpoints of the configured range and public sale window. A price or supply rejection leaves the original token with its owner. | Both | `Exchange boundaries enforces the configured swap range and restores custody on rejected orders` |
 | EXC-04 | Before and after the public sale, both exchanges leave the source token and approval intact. | Both | `Exchange boundaries leaves source tokens untouched outside the replacement sale window` |
+| EXC-05 | Either use case (1 or 2) permits a delegate to swap at global or collection scope. The original owner receives the replacement and the public mint credit. | Both | `Delegated exchanges accepts either use case independently at global and collection scope` |
+| EXC-06 | The owner must also approve the minter to transfer the token. The delegate pays and the owner's allowlist count increases. | Both | `Delegated exchanges requires separate token approval and credits the owner's allowlist count` |
 | ART-01 | The renderer assembles dependencies, token data and scripts in order. | Both | `Rendering and randomness assembles dependency chunks, metadata and the embedded HTML in order` |
 | ART-02 | The local ARRNG provider records configuration and request funding. | Both | `Configuration readback configures provider parameters and funds an ARRNG request locally` |
 | ART-03 | Each pending token receives its own callback result even when responses arrive in reverse order. | Both | `Rendering and randomness VRF resolves two pending tokens in reverse order exactly once`<br>`Rendering and randomness ARRNG resolves two pending tokens in reverse order exactly once` |
@@ -54,6 +56,13 @@ of the rule it covers.
 | ART-07 | Metadata pairs images and attributes by token and embeds the current script and token data. | Both | `Rendering boundaries pairs images and attributes by token and rebuilds the complete metadata after an edit` |
 | ART-08 | NXT records the new pool and delivers the next result to the replacement Core. | Both | `Rendering boundaries uses the replacement NXT pool and Core for the next mint` |
 | ART-09 | Each request maps to its own token and collection. An empty base URI stays empty through delivery. | Both | `Rendering boundaries VRF keeps two collection requests separate through delivery`<br>`Rendering boundaries ARRNG keeps two collection requests separate through delivery` |
+| ART-10 | A full collection edit changes the license and rendered dependency but preserves the base URI. | Both | `Metadata lifecycle updates the license and dependency for an existing token without replacing its base URI` |
+| ART-11 | URI reads, script reads and token data edits require a minted token. An unminted token cancels the entire image batch. | Both | `Metadata lifecycle rejects unminted token reads and edits and rolls back the preceding image row` |
+| ART-12 | A freeze requires a closing time. A frozen collection cancels the entire image batch. | Both | `Metadata lifecycle requires a closing time to freeze and checks each collection in an image batch` |
+| ART-13 | Onchain metadata renders during a pending request. A single slash works as a base URI before and after delivery. | Both | `Metadata lifecycle renders pending onchain metadata and honors a one-character base URI before and after delivery` |
+| ART-14 | VRF and ARRNG take configuration changes from the replacement admin registry. | Both | `Provider configuration moves VRF and ARRNG configuration to the replacement admin registry` |
+| ART-15 | VRF sends the configured subscription ID to the provider on the next request. | Both | `Provider configuration sends the current subscription ID with each VRF request` |
+| ART-16 | Each NXT word and number uses the inputs from its own issuance block. | Both | `Provider configuration matches the NXT word and number to the block that issued each token` |
 
 ## Delegation registry
 
@@ -69,6 +78,13 @@ of the rule it covers.
 | DEL-08 | When two principals register in one block, the last indexed principal wins the tie. The expiry filter runs independently. | Both | `Registry boundaries picks the last indexed principal on a tie and filters by expiry separately` |
 | DEL-09 | Revoking a managed pair clears all its token grants for that use case and preserves unrelated entries in both indexes. | Both | `Registry boundaries removes repeated managed grants while preserving neighboring index entries` |
 | DEL-10 | Replacement emits revocation, registration and update events in order. Only an explicit counter update raises the use case ceiling. | Both | `Registry boundaries reports replacement in order and changes the use case ceiling only on request` |
+| DEL-11 | The owner can remove a managed grant in the middle of both lists while preserving the other delegates and principals. | Both | `Managed grants preserves both indexes when the owner revokes a middle entry` |
+| DEL-12 | A manager can register and revoke a use case 1 grant for the second principal in the all-collections list. Both lists retain their other entries. | Both | `Managed grants uses the second global principal for managed registration and revocation` |
+| DEL-13 | Neither the owner nor the manager emits a revocation event when the principal has no delegates for that collection and use case. | Both | `Managed grants emits no revocation events for an empty forward list` |
+| DEL-14 | Managed grants reject use cases zero and 1000 at the initial ceiling of 999. A recipient can block a grant globally, by collection or by use case in either scope. | Both | `Managed grants checks the use case range and each recipient lock before a managed grant` |
+| RDS-01 | Delegation keys use packed inputs. Both address indexes record the first grant. | Both | `Delegation readbacks matches packed lookup keys and reports the first grant on both sides` |
+| RDS-02 | Repeated grants preserve token scope and expiry. Active lists exclude grants at expiry and pad unused slots with zero addresses. | Both | `Delegation readbacks keeps repeated grants aligned by scope and filters at exact expiry` |
+| RDS-03 | Both indexes identify the latest registration by timestamp after a revocation changes their order. | Both | `Delegation readbacks finds the newest registration after revocation reorders both indexes` |
 
 ## Minting and pricing
 
@@ -87,6 +103,7 @@ of the rule it covers.
 | PRC-04 | The interpolated discount rounds down per second. The quote can reach the floor before the next period begins. | Both | `Price boundaries rounds each interpolation step before reaching the floor midperiod` |
 | PRC-05 | Excluded airdrops leave both the periodic clock and the price unchanged. Resetting the clock preserves the exclusions. | Both | `Price boundaries excludes airdrops from both the periodic clock and the rounded price` |
 | PRC-06 | Allowlist rules take priority when phases overlap. A public order must fit in the remaining supply. | Both | `Price boundaries applies allowlist priority during overlap and refuses a batch past the final index` |
+| PRC-07 | A 1% rate adds one wei to a price of 199 wei after the first mint and another wei after the next mint. | Both | `Mint timing increments the periodic price at the smallest positive percentage` |
 | LED-01 | Issued supply, owners, balances, payer counts and proceeds follow the ordered calls, including rejected underpayments. | Both | `Ledger invariants matches the independent model for seed 6529`<br>`Ledger invariants matches the independent model for seed 6530`<br>`Ledger invariants matches the independent model for seed 6531` |
 
 ## Auctions and settlement
@@ -102,11 +119,14 @@ of the rule it covers.
 | AUC-07 | Bids at the extension boundary and the deadline qualify for the variant’s deadline update. | Both | `Auction accepts bids at the extension boundary and the deadline` |
 | AUC-08 | Each displaced bidder gets one refund. A rejected payout preserves escrow and allows a later claim. | Both | `Settlement boundaries refunds each leader once and retries a rejected auction payout` |
 | AUC-09 | The auction contract can replace its Minter while keeping the same Core. | Both | `Settlement boundaries reads back the replacement Minter without changing the Core` |
+| AUC-10 | Hardhat counts auction slots from the sale start after excluding airdrops. Root can issue before the sale. Both reject the first index beyond supply. | Both | `Mint timing applies the variant clock after excluded airdrops and stops at the final token` |
+| AUC-11 | A rounded increment of zero allows equal bids. The auction refunds the displaced bidder and pays out one wei on claim. | Both | `One wei settlement refunds a tied bid when the increment rounds to zero and settles one wei` |
 | PAY-01 | Settlement requires proposals and approval. It clears the credited amount once. | Both | `Primary proceeds requires two proposals, approves the artist split and pays all five recipients once` |
 | PAY-02 | Each payee receives its own rounded share. The Minter retains the rounding remainder. | Both | `Payout rounding settles five shares from 1000 wei`<br>`Payout rounding settles five shares from 199 wei`<br>`Payout rounding settles five shares from 12345 wei`<br>`Payout rounding settles five shares from 5001 wei` |
 | PAY-03 | Clearing one approval requires a new proposal for that split only. | Both | `Settlement boundaries requires a fresh proposal only for the split that was cleared` |
 | PAY-04 | A rejected team payment restores the credited proceeds and all balances. Retrying a valid split leaves the rounding remainder. | Both | `Settlement boundaries restores proceeds on a failed team payment and retains the rounded remainder on retry` |
 | PAY-05 | The Minter and auction contract send residual funds to the registry owner and record the caller. | Both | `Settlement boundaries sends residual balances to the registry owner and records the caller` |
+| PAY-06 | Primary and secondary proposals start unapproved. A single artist can receive all proceeds from a one wei mint. | Both | `One wei settlement keeps proposals pending until approval and pays the entire mint price to one artist` |
 
 ## Historical Minter 1.10
 

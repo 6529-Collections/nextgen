@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      wide:
+        description: Run the full mutation inventory
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -92,6 +97,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run mutate:controls
       - run: npm run build
+      - run: npm run mutate:report -- ${{ matrix.tree }} inventory
       - run: npm run mutate -- ${{ matrix.tree }}
         env:
           MUTATION_WORKERS: 3
@@ -100,6 +106,36 @@ jobs:
         with:
           name: mutation-${{ matrix.tree }}
           path: hardhat/mutation-${{ matrix.tree }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  wide:
+    if: github.event_name == 'workflow_dispatch' && inputs.wide
+    name: Full mutations (${{ matrix.tree }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [hardhat, root]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npm run mutate:wide -- ${{ matrix.tree }} "$RUNNER_TEMP/results"
+        env:
+          MUTATION_WORKERS: 3
+      - run: npm run mutate:report -- ${{ matrix.tree }} check "$RUNNER_TEMP/results"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: success() || failure()
+        with:
+          name: trials-${{ matrix.tree }}
+          path: ${{ runner.temp }}/results
           if-no-files-found: error
           retention-days: 30
 

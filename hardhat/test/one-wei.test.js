@@ -1,0 +1,50 @@
+const { expect } = require("chai")
+const { ethers } = require("hardhat")
+const { loadFixture, time } = require("@nomicfoundation/hardhat-network-helpers")
+const { first, sale, mint, rootTree } = require("./fixtures/collection")
+
+describe("One wei settlement", function () {
+  it("keeps proposals pending until approval and pays the entire mint price to one artist", async function () {
+    const s = await loadFixture(sale)
+    const { minter, core, buyer, recipient, artist } = s
+    const [, , , , teamA, teamB] = await ethers.getSigners()
+    await minter.setCollectionCosts(1, 1, 1, 0, 60, 1, core)
+    await mint(s, { value: 1n })
+    expect(await core.ownerOf(first)).to.equal(buyer.address)
+    expect(await minter.collectionTotalAmount(1)).to.equal(1)
+    await minter.setPrimaryAndSecondarySplits(1, 100, 0, 100, 0)
+    await minter.proposePrimaryAddressesAndPercentages(1, artist, buyer, recipient, 100, 0, 0)
+    await minter.proposeSecondaryAddressesAndPercentages(1, recipient, artist, buyer, 35, 45, 20)
+    const secondary = [recipient.address, artist.address, buyer.address, 35n, 45n, 20n]
+    expect((await minter.retrievePrimaryAddressesAndPercentages(1))[6]).to.equal(false)
+    expect(await minter.retrieveSecondaryAddressesAndPercentages(1)).to.deep.equal([...secondary, false])
+    await minter.acceptAddressesAndPercentages(1, true, true)
+    expect(await minter.retrieveSecondaryAddressesAndPercentages(1)).to.deep.equal([...secondary, true])
+    await expect(minter.payArtist(1, teamA, teamB, 0, 0))
+      .to.changeEtherBalances([minter, artist, buyer, recipient, teamA, teamB], [-1, 1, 0, 0, 0, 0])
+    expect(await minter.collectionTotalAmount(1)).to.equal(0)
+  })
+
+  it("refunds a tied bid when the increment rounds to zero and settles one wei", async function () {
+    const { auction, minter, core, owner, buyer, artist, recipient } = await loadFixture(sale)
+    const opens = (await time.latest()) + 30
+    const closes = opens + 600
+    await auction.setCollectionAuctionData(1, 1, 5, 0, recipient, true)
+    await minter.mintAndAuction(owner, "0", 1, 1, rootTree ? opens : closes)
+    await core.approve(auction, first)
+    await time.setNextBlockTimestamp(opens)
+    await expect(auction.connect(buyer).participateToAuction(first, { value: 1 }))
+      .to.emit(auction, "Participate").withArgs(buyer.address, first, 1)
+    await expect(auction.connect(artist).participateToAuction(first, { value: 0 }))
+      .to.be.revertedWith("% more than highest bid")
+    await expect(auction.connect(artist).participateToAuction(first, { value: 1 }))
+      .to.changeEtherBalances([artist, buyer, auction], [-1, 1, 0])
+    expect(await auction.auctionHighestBidder(first)).to.equal(artist.address)
+    expect(await ethers.provider.getBalance(auction.target)).to.equal(1)
+    await time.increaseTo(closes)
+    await expect(auction.claimAuction(first)).to.changeEtherBalances([auction, recipient], [-1, 1])
+    expect(await auction.auctionHighestBid(first)).to.equal(1)
+    expect(await auction.auctionClaim(first)).to.equal(true)
+    expect(await core.ownerOf(first)).to.equal(artist.address)
+  })
+})
