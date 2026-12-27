@@ -96,7 +96,7 @@ jobs:
         env:
           MUTATION_WORKERS: 3
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
+        if: success() || (failure() && hashFiles(format('hardhat/mutation-{0}.json', matrix.tree)) != '')
         with:
           name: mutation-${{ matrix.tree }}
           path: hardhat/mutation-${{ matrix.tree }}.json

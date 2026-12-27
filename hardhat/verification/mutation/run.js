@@ -44,7 +44,7 @@ async function campaign() {
             "The full suite detected this edit. Select the detecting test.")
         }
         results[id] = { file, title: matches[0], fingerprint, runtimeBytes, result,
-          expression: edit.expression, assertion: trial.failed[0]?.message }
+          expression: edit.expression ?? edit.from, assertion: trial.failed[0]?.message }
         console.log(id, result, runtimeBytes)
       } catch (error) {
         results[id] = { file, result: "invalid" }
