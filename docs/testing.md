@@ -18,6 +18,8 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 npm run example
 npm run coverage
+npm run coverage:root
+npm run test:mutations
 ```
 
 | Command in `hardhat/` | What it checks |
@@ -27,7 +29,10 @@ npm run coverage
 | `npm run test:root -- test/settlement.test.js` | Runs the auction and payout cases on the root tree. |
 | `npm run test:hardhat -- --grep "seed 6529"` | Replays one model sequence. Set the same depth as the original run. |
 | `npm run docs` | Tests the documentation checker, checks local Markdown links and referenced npm scripts, compares the test map to suite names and checks the set of differing source files. |
-| `npm run check` | Checks docs, runs both suites, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
+| `npm run check` | Checks docs, runs both suites and the historical Minter, compares compiled ABIs and storage layouts and checks the [mainnet record](mainnet.md) offline. |
+| `npm run test:historical` | Rebuilds and tests [Minter 1.10](../hardhat/historical/minter.test.js) on a local chain. |
+| `npm run test:mutations` | Checks payout examples against the original and six temporary builds. |
+| `npm run coverage:root` | Instruments the root tree and checks its own report in the repository root. |
 | `npm run coverage` | Instruments the Hardhat tree, writes `coverage/index.html` and `coverage.json` and enforces per-module minimums. |
 | `npm run example` | Creates a new in-memory chain, issues a token and verifies the result. |
 
@@ -55,6 +60,7 @@ compares the names and files in both directions.
 | [Five collections on one Core](../hardhat/test/nextGen.test.js) | Cross-collection balances, prices, auction payout rollback and retry |
 | [Generated price quotes](../hardhat/test/model.test.js) | Large integer wei quotes, partial periods and the linear floor |
 | [Ledger invariants](../hardhat/test/model.test.js) | Ownership, supply, mint counters and net revenue after generated transactions |
+| [Payout rounding](../hardhat/test/payout.test.js) | Five payee balances, retained wei and cleared collection proceeds |
 
 ## Model runs
 
@@ -63,8 +69,8 @@ gifts, airdrops, transfers and burns. It tracks the next index, live owners, pai
 mint counts and expected ETH independently of on-chain reads. After each operation
 the test compares the affected token, every participant's balance and paid count,
 issued and live supply, collection proceeds and Minter balance. A failure reports
-the seed and step. These sequences exercise valid fixed-price orders. Focused tests
-cover rejected calls and the other pricing models.
+the seed and step. Every fifth step starts with an underpayment and checks
+that the ledger stays unchanged. Focused tests cover other pricing models.
 
 Ordinary ledger runs use seeds 6529–6531 with 12 steps each. Deep runs use seeds
 6529–6544 with 64 steps each. The independent price test uses seed 2917 for
@@ -82,33 +88,62 @@ The [CI workflow](../.github/workflows/ci.yml) runs on pull requests and main
 pushes, with deeper runs only on manual dispatch. Windows and Linux run
 the checks and example. A separate Linux job runs coverage.
 
+## Arithmetic and mutation checks
+
+From `hardhat/`, use Python 3.12 in a virtual environment on Linux or Windows
+x86-64. Install the pinned solver once. The proofs run offline.
+
+```sh
+python -m pip install --only-binary=:all: --require-hashes -r verification/requirements.txt
+python verification/prove.py
+```
+
+The [solver checks](../hardhat/verification/prove.py) cover two integer models.
+For five nonnegative percentages totaling 100, independent division by 100
+leaves zero to four wei. The [proof](../hardhat/verification/payout.smt2)
+allows any five nonnegative products totaling 100 times the amount. This
+includes every valid split. Separate checks compare the premises and goal
+and confirm that both endpoints occur. The rebid model bounds the rounded
+increment between two consecutive integers. Both assume products and sums
+fit in Solidity. Neither proves the implementation or successful ETH delivery.
+
+The [mutation test](../hardhat/verification/mutations.js) recompiles the
+Hardhat Minter in memory. The original must match the build artifact and pass
+all four [examples](../hardhat/verification/payout.json). Each of six distinct
+edits to division or share selection must change an observed balance, the
+collection ledger or the success of a payout. Compile and setup errors fail
+the check. The result covers these six edits only. CI runs both checks on
+Linux. No model service runs in CI.
+
 ## Evidence and limits
 
-The local baseline has 44 passing cases per tree, including three ledger seeds.
-The deeper model run checked 1,024 transitions per tree. The following numbers
-come from the ordinary Hardhat coverage report, rounded to two decimals.
+The ordinary run has 58 passing cases per tree and three separate historical
+cases. The coverage reports below include the ordinary cases only. Each
+entry gives line coverage followed by branch coverage.
 
-| Source | Lines | Branches |
+| Source | Hardhat | Root |
 | --- | ---: | ---: |
-| NextGenCore | 97.97% | 79.59% |
-| MinterContract | 92.52% | 66.49% |
-| NextGenAuctions | 90.38% | 71.43% |
-| NextGenAdmins | 100% | 71.43% |
-| NFTdelegation | 83.16% | 48.73% |
-| All instrumented files including libraries and examples | 77.23% | 55.73% |
+| NextGenCore | 97.97% / 79.59% | 97.97% / 79.59% |
+| MinterContract | 92.91% / 69.68% | 92.74% / 69.23% |
+| NextGenAuctions | 90.38% / 73.81% | 90.38% / 73.81% |
+| NextGenAdmins | 100% / 78.57% | 100% / 78.57% |
+| NFTdelegation | 96.63% / 81.65% | 96.63% / 81.65% |
+| All instrumented files including libraries and examples | 82.44% / 63.54% | 82.38% / 63.39% |
 
-[Coverage minimums](../hardhat/scripts/coverage.js) apply to ten named modules.
-The aggregate includes inherited libraries and demonstration code. Coverage
-is measured on the Hardhat tree only. The root variant has behavioral tests.
+[Coverage minimums](../hardhat/scripts/coverage.js) apply to ten named modules
+in each tree. The historical build runs without instrumentation to preserve
+the runtime hash.
 
 The [provider double](../hardhat/test/fixtures/RandomnessProvider.sol) controls
 request IDs and delivery order. These tests do not establish real fees, coordinator
 availability, entropy quality, callback gas sufficiency or chain finality. The
 external exchange test uses a second collection on the same ERC-721 Core.
 The [mainnet verifier](mainnet.md#reproduce-the-record) checks deployed code and
-historical reads separately. There is no fork, formal proof or independent audit here.
+historical reads separately. These checks do not include a fork, a proof of
+the whole contract or an independent audit.
 
 ## Related reading
 
 - [NextGen overview](../README.md)
-- [Contributing to NextGen](maintenance.md)
+- [Contributing to NextGen](../CONTRIBUTING.md)
+- [Maintenance](maintenance.md)

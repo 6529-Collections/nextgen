@@ -8,3 +8,6 @@
 /hardhat/coverage
 /hardhat/coverage.json
 /hardhat/.nyc_output
+/coverage.json
+/coverage/
+/.nyc_output/

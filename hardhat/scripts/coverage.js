@@ -1,14 +1,15 @@
-const report = require("../coverage.json")
+const root = process.argv.includes("--root")
+const report = require(root ? "../../coverage.json" : "../coverage.json")
 
 // Minimum line and branch percentages, respectively. Keep the complete
 // Istanbul report visible, including inherited and third-party code.
 const floors = {
   NextGenCore: [97, 79],
-  MinterContract: [92, 66],
-  NextGenAuctions: [90, 71],
-  NextGenAdmins: [100, 71],
+  MinterContract: [92, 69],
+  NextGenAuctions: [90, 73],
+  NextGenAdmins: [100, 78],
   DependencyRegistry: [100, 66],
-  NFTdelegation: [83, 48],
+  NFTdelegation: [96, 81],
   RandomizerNXT: [100, 64],
   RandomizerRNG: [100, 60],
   RandomizerVRF: [100, 61],

@@ -104,6 +104,12 @@ describe("Ledger invariants", function () {
       const pick = generator(seed)
       for (let n = 0; n < (deep ? 64 : 12); n++) {
         try {
+          // Interleave failed orders without advancing the model or its generator.
+          if (n % 5 === 0) {
+            await expect(mint(s, { from: accounts[n % accounts.length], value: price - 1n }))
+              .to.be.revertedWith("Wrong ETH")
+            await checkState(s, model, accounts)
+          }
           await step(s, model, accounts, pick)
           await checkState(s, model, accounts)
         } catch (error) {
