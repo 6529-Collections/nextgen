@@ -11,3 +11,4 @@
 /coverage.json
 /coverage/
 /.nyc_output/
+/hardhat/verification/**/__pycache__/
