@@ -1,6 +1,6 @@
 {
-  "inventory": "2993f6dbaa2a7432c1d9e4c3a8bd328d34dbc7553703ad350bd583423c15c5f7",
-  "executables": "48e8efc3c92ba0d60b3db050932d7b82d7f07918bd53bb4258ae0c7886191c70",
+  "inventory": "6c94a3ab1910b2643b523d28db9a5e579e55ce43cd5a21d6ed754a79c704f58e",
+  "executables": "20f6a136888bf4177b5d50874a62018ea5d0367b5bda6a28cc9d9fa3c6903d20",
   "files": {
     "NextGenCore.sol": {
       "generated": 261,
@@ -11,12 +11,12 @@
       "oversized": 5
     },
     "MinterContract.sol": {
-      "generated": 411,
-      "distinct": 393,
-      "assertion": 271,
-      "revert": 118,
+      "generated": 413,
+      "distinct": 395,
+      "assertion": 266,
+      "revert": 125,
       "survived": 4,
-      "oversized": 0
+      "oversized": 2
     },
     "NextGenAuctions.sol": {
       "generated": 50,

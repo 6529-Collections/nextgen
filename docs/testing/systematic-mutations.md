@@ -1,6 +1,6 @@
 # Systematic mutation testing
 
-On December 27, 2026 the ordinary tests detected 1,820 of 1,855 distinct
+On December 31, 2026 the ordinary tests detected 1,824 of 1,859 distinct
 mutants (98.1%). A mutant is a build with one deliberate change. The
 [fast campaign](mutations.md) still runs on every PR. Some edits overlap,
 so keep the two scores separate.
@@ -15,7 +15,7 @@ branches, array indexes and single return values. It also removes selected
 statements and events. It skips constructors, assembly, loop headers and
 standalone counter steps. The fast campaign covers timestamp strictness.
 
-Of 1,970 candidates, the compiler rejected seven fixed array indexes and
+Of 1,974 candidates, the compiler rejected seven fixed array indexes and
 four edits left the executable unchanged. Another 104 repeated an earlier
 executable in the same tree. The [Hardhat record](../../hardhat/verification/mutation/baseline-hardhat.json)
 and [root record](../../hardhat/verification/mutation/baseline-root.json)
@@ -25,7 +25,7 @@ ordered source edits and distinct executable fingerprints.
 | Tree | Module | Generated | Distinct | Assertion | Revert | Survived |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Hardhat | NextGenCore | 261 | 248 | 182 | 65 | 1 |
-| Hardhat | MinterContract | 411 | 393 | 271 | 118 | 4 |
+| Hardhat | MinterContract | 413 | 395 | 266 | 125 | 4 |
 | Hardhat | NextGenAuctions | 50 | 48 | 33 | 15 | 0 |
 | Hardhat | NextGenAdmins | 12 | 12 | 8 | 4 | 0 |
 | Hardhat | DependencyRegistry | 9 | 9 | 7 | 2 | 0 |
@@ -34,22 +34,26 @@ ordered source edits and distinct executable fingerprints.
 | Hardhat | RandomizerRNG | 14 | 14 | 9 | 5 | 0 |
 | Hardhat | RandomizerVRF | 18 | 18 | 13 | 5 | 0 |
 | Hardhat | XRandoms | 17 | 17 | 16 | 1 | 0 |
-| Root | MinterContract | 396 | 379 | 258 | 117 | 4 |
+| Root | MinterContract | 398 | 381 | 253 | 124 | 4 |
 | Root | NextGenAuctions | 52 | 50 | 42 | 8 | 0 |
-| Both | Total | 1970 | 1855 | 1227 | 593 | 35 |
+| Both | Total | 1974 | 1859 | 1217 | 607 | 35 |
 
 The [runner](../../hardhat/verification/mutation/wide.js) first checks the
 unmodified suite against the [rule index](../spec/rules.md). It recompiles
 each edit in memory, strips compiler metadata for comparison and checks
-that the edited factory deployed on a fresh local network. Five Core
-mutants exceed the 24,576 byte runtime limit. Only those trials relax the
-local size check. Their results describe test behavior in simulation.
+that the edited factory deployed on a fresh local network. Five Core and
+two Hardhat Minter mutants exceed the 24,576 byte runtime limit. Only those
+trials relax the local size check. Their results describe test behavior in
+simulation.
 
 Each trial runs related suites first and stops at the first failure.
 The table separates failed assertions from unexpected Hardhat transaction
 reverts with an EVM trace. Test order can affect which one appears first.
 Neither a timeout nor a failed hook counts as a detection. A survivor must
-pass all 118 ordinary tests. The initial run used 91 cases per tree.
+pass all 122 ordinary tests. The December 31 run repeated every trial after
+`payArtist` began checking the approved shares. The survivors stayed the same.
+
+The December 27 record used 118 cases. The initial run used 91 cases per tree.
 The [previous campaign](https://github.com/6529-Collections/6529-nextgen/commit/61992a0d4ba122a4b2dc3c6f9fcc3b445175f90b)
 reached 111 cases. We kept its detections from unchanged tests and replayed
 all 52 survivors after adding seven cases at the end of the run.

@@ -134,6 +134,7 @@ of the rule it covers.
 | PAY-04 | A rejected team payment restores the credited proceeds and all balances. Retrying a valid split leaves the rounding remainder. | Both | `Settlement boundaries restores proceeds on a failed team payment and retains the rounded remainder on retry` |
 | PAY-05 | The Minter and auction contract send residual funds to the registry owner and record the caller. | Both | `Settlement boundaries sends residual balances to the registry owner and records the caller` |
 | PAY-06 | Primary and secondary proposals start unapproved. A single artist can receive all proceeds from a one wei mint. | Both | `One wei settlement keeps proposals pending until approval and pays the entire mint price to one artist` |
+| PAY-07 | The approved artist shares and the team shares must total 100 at payment. A later change to the split takes effect through a new approved proposal. | Both | `Payout shares refuses an approved proposal after the artist share changes from 75 to 50`<br>`Payout shares refuses an approved proposal after the artist share changes from 75 to 90`<br>`Payout shares refuses a proposal approved after the artist share changed`<br>`Payout shares pays a fresh proposal for the changed share from its own collection only` |
 
 ## Historical Minter 1.10
 

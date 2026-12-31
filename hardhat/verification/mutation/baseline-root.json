@@ -1,12 +1,12 @@
 {
-  "inventory": "f7fa1da0bf2ce2ece24a02b65dbe0be6d29f4f18b9d47d1db65924eaa3efdab0",
-  "executables": "96705f83681cabdf938546ad93b67e3fa6d5e46f2d235d7984f1824b9d002ee6",
+  "inventory": "dd308fe588b841fdff057198ca3542b203e398b7d57a0c1b90d1e234a51b6249",
+  "executables": "e665a833317048c5939681e04890efad657679602a09b6ea5b04eb39cce8be6b",
   "files": {
     "MinterContract.sol": {
-      "generated": 396,
-      "distinct": 379,
-      "assertion": 258,
-      "revert": 117,
+      "generated": 398,
+      "distinct": 381,
+      "assertion": 253,
+      "revert": 124,
       "survived": 4,
       "oversized": 0
     },

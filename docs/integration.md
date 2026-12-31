@@ -123,6 +123,14 @@ addresses per split. Their percentages must add up to the artist's share of the
 whole sale. Both proposals must exist for approval. Primary approval enables
 `payArtist` with two team addresses and their percentages.
 
+`payArtist` requires the three approved artist percentages and the two team
+percentages to total 100. Changing the split later leaves an approved proposal
+in force. To pay a different share, clear the primary approval, set the split,
+propose again and approve. The [payout share tests](../hardhat/test/payout-shares.test.js)
+cover both cases. The [deployed Minter](mainnet.md) compares the team
+percentages with the current artist share instead. Before paying there, check
+that the approved percentages still add up to that share.
+
 For example, on 3,000 wei the [settlement fixture](../hardhat/test/settlement.test.js)
 pays 1,500, 600 and 150 wei to three artist-side recipients and 450 and 300 wei
 to the team. Each amount uses integer division independently. Rounding can leave
