@@ -449,7 +449,7 @@ contract NextGenMinterContract {
     function payArtist(uint256 _collectionID, address _team1, address _team2, uint256 _teamperc1, uint256 _teamperc2) public FunctionAdminRequired(this.payArtist.selector) {
         require(collectionArtistPrimaryAddresses[_collectionID].approvedStatus == true, "Accept Royalties");
         require(collectionTotalAmount[_collectionID] > 0, "Collection Balance must be grater than 0");
-        require(collectionRoyaltiesPrimarySplits[_collectionID].artistPercentage + _teamperc1 + _teamperc2 == 100, "Change percentages");
+        require(collectionArtistPrimaryAddresses[_collectionID].add1Percentage + collectionArtistPrimaryAddresses[_collectionID].add2Percentage + collectionArtistPrimaryAddresses[_collectionID].add3Percentage + _teamperc1 + _teamperc2 == 100, "Change percentages");
         uint256 royalties = collectionTotalAmount[_collectionID];
         collectionTotalAmount[_collectionID] = 0;
         address tm1 = _team1;

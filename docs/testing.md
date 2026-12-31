@@ -65,6 +65,7 @@ compares the names and files in both directions.
 | [Generated price quotes](../hardhat/test/model.test.js) | Large integer wei quotes, partial periods and the linear floor |
 | [Ledger invariants](../hardhat/test/model.test.js) | Ownership, supply, mint counters and net revenue after generated transactions |
 | [Payout rounding](../hardhat/test/payout.test.js) | Five payee balances, retained wei and cleared collection proceeds |
+| [Payout shares](../hardhat/test/payout-shares.test.js) | Approved shares, later split changes and proceeds of a second collection |
 | [Collection boundaries](../hardhat/test/collection-boundaries.test.js) | Ownership changes, empty ranges, final caps and burn limits |
 | [Exchange boundaries](../hardhat/test/exchange-boundaries.test.js) | Airdrop counts, custody, refunds and the last available token |
 | [Price boundaries](../hardhat/test/price-boundaries.test.js) | Partial discounts, exclusions and overlapping phases |
@@ -128,7 +129,7 @@ and confirm that both endpoints occur. The rebid model bounds the rounded
 increment between two consecutive integers. Both assume products and sums
 fit in Solidity. Neither proves the implementation or successful ETH delivery.
 
-The [systematic campaign](testing/systematic-mutations.md) checks 1,970
+The [systematic campaign](testing/systematic-mutations.md) checks 1,974
 generated edits on demand. CI verifies the inventory on every PR.
 The [fast mutation guide](testing/mutations.md) gives per-file scores, survivor
 analysis and commands for both trees. A separate [payout test](../hardhat/verification/mutations.js) recompiles the
@@ -144,7 +145,7 @@ Linux. No model service runs in CI.
 See the [December 27 validation record](testing/2026-12-27.md) for the tested
 revision and [open questions](spec/rules.md#open-questions) for remaining gaps.
 
-The ordinary run has 118 passing cases per tree and nine separate historical
+The ordinary run has 122 passing cases per tree and nine separate historical
 cases. The coverage reports below include the ordinary cases only. Each
 entry gives line coverage followed by branch coverage.
 

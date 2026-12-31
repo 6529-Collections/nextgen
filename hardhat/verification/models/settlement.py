@@ -95,7 +95,7 @@ def _bids(prove):
 
 def _payouts(prove):
     # MinterContract.payArtist sends three artist and two team amounts.
-    # Assume the five approved percentages still sum to 100 at payment.
+    # It requires the three approved and two team percentages to sum to 100.
     # Each product must fit separately. The contract never computes their sum.
     amount, balance = Ints("amount balance")
     products = Ints("artist1 artist2 artist3 team1 team2")
