@@ -16,7 +16,7 @@ apply only to those builds.
 ## Ordinary checks
 
 Follow the [installation steps](../testing.md#reproduce-the-checks).
-Run `npm run check` in `hardhat/` for the same checks as PR and main CI.
+Run `npm run check` in `hardhat/` for the same historical Minter checks as PR and main CI.
 Run `npm run test:historical` to isolate the
 [historical cases](../../hardhat/historical/minter.test.js).
 
