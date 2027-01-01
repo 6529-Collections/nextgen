@@ -22,7 +22,7 @@ different compiler metadata trailer.
 
 | Source | Last argument of `mintAndAuction` | Local test |
 | --- | --- | --- |
-| [Deployed Minter source](https://sourcify.dev/server/v2/contract/1/0x6113Fd2c91514e84e6149C6edE47F2e09545253a?fields=sources) | End | [Historical verification](docs/mainnet.md#reproduce-the-record) |
+| [Deployed Minter source](https://sourcify.dev/server/v2/contract/1/0x6113Fd2c91514e84e6149C6edE47F2e09545253a?fields=sources) | End | [`npm run test:historical`](docs/mainnet.md#local-historical-tests) |
 | [Hardhat contracts](hardhat/smart-contracts) | End | `npm run test:hardhat` |
 | [Root contracts](smart-contracts) | Start | `npm run test:root` |
 
