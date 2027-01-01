@@ -63,3 +63,20 @@ test("suite references are bidirectional and include the owning file", () => {
 test("source comparison catches additions, removals and edits", () => {
   assert.deepEqual(differences({ a: "A", b: "B", c: "C" }, { b: "B", c: "D", d: "D" }), ["a", "c", "d"])
 })
+
+test("README collection count, artist signature and freeze flag match the catalogue", () => {
+  const read = name => fs.readFileSync(require.resolve("../../" + name), "utf8").replaceAll("\r\n", "\n")
+  const intro = read("README.md")
+  const mainnet = read("docs/mainnet.md")
+  const data = require("../../docs/mainnet.json")
+  facts(intro, mainnet, data)
+  for (const [before, after] of [
+    ["held one collection", "held two collections"],
+    ["artist had signed", "artist had not signed"],
+    ["collection freeze flag was false", "collection freeze flag was true"],
+  ]) {
+    const changed = intro.replace(/\s+/g, " ")
+    assert(changed.includes(before), "Missing README text: " + before)
+    assert.throws(() => facts(changed.replace(before, after), mainnet, data), /Expected /)
+  }
+})
