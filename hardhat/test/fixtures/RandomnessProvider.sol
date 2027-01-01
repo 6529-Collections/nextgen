@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.19;
 
+/// Values outside the production pool's range distinguish the replacement.
+contract FixedPool {
+    function randomNumber() external pure returns (uint256) { return 1001; }
+    function randomWord() external pure returns (string memory) { return "replacement"; }
+}
+
 interface VrfReceiver {
     function rawFulfillRandomWords(uint256 id, uint256[] memory words) external;
 }

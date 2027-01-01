@@ -63,7 +63,13 @@ describe("Authority and collection state", function () {
   })
 
   it("reserves Core minting for the minter even when the caller is an admin", async function () {
-    const { core, owner } = await loadFixture(sale)
+    const s = await loadFixture(sale)
+    const { core, owner, buyer } = s
+    await mint(s)
+    for (const caller of [owner, buyer]) {
+      await expect(core.connect(caller).burnToMint(first + 1n, 1, first, 1, 0, buyer))
+        .to.be.revertedWith("Caller is not the Minter Contract")
+    }
     await expect(core.mint(first, owner, owner, "0", 0, 1, 2)).to.be.revertedWith("Caller is not the Minter Contract")
     await expect(core.airDropTokens(first, owner, "0", 0, 1)).to.be.revertedWith("Caller is not the Minter Contract")
   })
@@ -89,6 +95,10 @@ describe("Authority and collection state", function () {
     await time.setNextBlockTimestamp(end + 1)
     await core.freezeCollection(1)
     expect(await core.collectionFreezeStatus(1)).to.equal(true)
+    for (const index of [1_000_000, 999_999, 0]) {
+      await expect(core.updateCollectionInfo(1, "Changed", "", "", "", "", "ipfs://other/",
+        "", ethers.ZeroHash, index, ["changed()"])).to.be.revertedWith("Not allowed")
+    }
     await expect(core.changeTokenData(first, "0")).to.be.revertedWith("Data frozen")
     await expect(core.updateImagesAndAttributes([first], ["x"], ["y"])).to.be.revertedWith("Data frozen")
     await expect(core.changeMetadataView(1, true)).to.be.revertedWith("Not allowed")
