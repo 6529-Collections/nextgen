@@ -75,7 +75,7 @@ describe("Rendering boundaries", function () {
   it("uses the replacement NXT pool and Core for the next mint", async function () {
     const s = await loadFixture(sale)
     const { admin, minter, randomizer, registry, start, end } = s
-    const pool = await ethers.deployContract("randomPool")
+    const pool = await ethers.deployContract("FixedPool")
     const core = await ethers.deployContract("NextGenCore", ["Second", "TWO", admin, registry])
     expect(await randomizer.randoms()).to.equal(s.contracts.hhRandoms.target)
     expect(await randomizer.gencoreContract()).to.equal(s.core.target)
@@ -83,12 +83,16 @@ describe("Rendering boundaries", function () {
     await randomizer.updateCoreContract(core)
     expect(await randomizer.randoms()).to.equal(pool.target)
     expect(await randomizer.gencoreContract()).to.equal(core.target)
-    expect(await pool.returnIndex(49)).to.equal("Kaffir Lime")
-    expect(await pool.returnIndex(50)).to.equal("Kiwi")
+    expect(await s.contracts.hhRandoms.returnIndex(49)).to.equal("Kaffir Lime")
+    expect(await s.contracts.hhRandoms.returnIndex(50)).to.equal("Kiwi")
     await minter.updateContracts(1, core)
     await core.updateContracts(2, minter)
     await addCollection({ ...s, core }, 1, { start, end })
-    await mint(s)
+    const receipt = await (await mint(s)).wait()
+    const block = await ethers.provider.getBlock(receipt.blockNumber)
+    expect(await core.retrieveTokenHash(first)).to.equal(ethers.solidityPackedKeccak256(
+      ["uint256", "bytes32", "uint256", "string"], [first, block.parentHash, 1001n, "replacement"],
+    ))
     expect(await core.tokenURI(first)).to.equal("ipfs://study/" + first)
     expect(await s.core.totalSupply()).to.equal(0)
   })
