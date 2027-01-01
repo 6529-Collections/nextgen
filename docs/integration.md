@@ -100,6 +100,10 @@ decode the payload without executing it.
 ## Auctions
 
 Check [which clock the Minter uses](architecture.md#auction-variants) first.
+In the Hardhat tree, `mintAndAuction` needs a positive period even for a
+fixed-price sale. Set the allowlist start timestamp to at least the period
+in seconds. The first slot opens at that start; unused slots can accumulate.
+The root tree takes an auction start time and skips this period check.
 The seller retains the token until settlement. The seller must approve Auctions
 for the transfer. An admin configures the minimum, percentage increment, extension
 seconds, payout address and enabled flag with `setCollectionAuctionData`. Grant
