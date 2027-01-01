@@ -63,7 +63,11 @@ describe("Configuration readback", function () {
   it("reads back prices, phase order, auction terms and both split approvals", async function () {
     const { minter, core, start, end, artist, buyer, recipient, auction } = await loadFixture(sale)
     expect(await minter.retrieveCollectionMintingDetails(1)).to.deep.equal([1000n, 100n, 0n, 60n, 1n, core.target])
-    expect(await minter.retrieveCollectionPhases(1)).to.deep.equal([BigInt(start), BigInt(start), ethers.ZeroHash, BigInt(start), BigInt(end)])
+    const root = ethers.id("allowlist")
+    await minter.setCollectionPhases(1, start, start + 1, start + 2, end, root)
+    expect(await minter.retrieveCollectionPhases(1)).to.deep.equal([
+      BigInt(start), BigInt(start + 1), root, BigInt(start + 2), BigInt(end),
+    ])
     await auction.setCollectionAuctionData(1, 900, 7, 100, buyer, true)
     expect(await auction.getCollectionAuctionData(1)).to.deep.equal([900n, 7n, 100n, buyer.address, true])
     await minter.setPrimaryAndSecondarySplits(1, 75, 25, 90, 10)
