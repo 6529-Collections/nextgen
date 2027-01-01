@@ -20,6 +20,9 @@ function facts(readme, mainnet, data) {
   contains(readme, "Its Core address is `" + contracts.core.address + "`")
   contains(readme, "chain ID " + data.chainId + ".")
   contains(readme, "cap of " + fmt(row.cap) + " tokens on " + date(history.lastMint.utc))
+  contains(readme, "Core held one collection,")
+  contains(readme, "The artist had " + (row.artistSigned ? "" : "not ") +
+    "signed the collection and the collection freeze flag was " + row.frozen + ".")
   contains(readme, "All " + fmt(row.outstanding) + " remained outstanding")
   contains(readme, "contract/1/" + contracts.minter.address + "?fields=sources")
   contains(mainnet, "The block hash is `" + block.hash + "`")
