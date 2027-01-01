@@ -68,7 +68,11 @@ Check [which clock the Minter uses](architecture.md#auction-variants) first.
 
 In the Hardhat tree, `mintAndAuction` needs a positive period even for a fixed-price sale. Set the allowlist start timestamp to at least the period in seconds.
 
-Periodic mints (sale option 3) and auction mints share `lastMintDate(collectionId)` in the Hardhat tree. If the value is zero, the first slot opens at the allowlist start. Otherwise, the next slot opens one period after the stored timestamp. Unused slots can accumulate.
+Periodic mints (sale option 3) and auction mints share `lastMintDate(collectionId)` in the Hardhat tree. If the value is zero, the first slot opens at the allowlist start. Otherwise, the next slot opens one period after the stored timestamp.
+
+The [Minter](../hardhat/smart-contracts/MinterContract.sol) records the scheduled time of the slot. It adds one period to the allowlist start for each token issued before the mint, after [excluding any designated airdrops](../hardhat/test/mint-timing.test.js). Unused slots can accumulate.
+
+For example, with a 60-second period, a first periodic mint 13 seconds after the allowlist start leaves 47 seconds until the next auction slot.
 
 The root tree takes an auction start time and skips this period check.
 
